@@ -87,6 +87,7 @@ export default function IntelPanel() {
             </button>
             <button
               onClick={() => { setSelectMode((p) => !p); if (selectMode) setSelectedIds(new Set()); }}
+              aria-pressed={selectMode}
               className={`flex items-center gap-1 px-2 py-0.5 rounded text-[9px] tracking-wider transition-colors ${
                 selectMode ? 'bg-indigo-500/15 text-indigo-400' : 'text-zinc-600 hover:text-zinc-400'
               }`}
@@ -113,6 +114,7 @@ export default function IntelPanel() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search entities..."
+            aria-label="Search entities"
             className="w-full pl-7 pr-3 py-1.5 text-[11px] bg-white/[0.03] border border-white/[0.06] rounded-lg text-zinc-300 placeholder:text-zinc-700 outline-none focus:border-indigo-500/30 transition-colors"
           />
         </div>
