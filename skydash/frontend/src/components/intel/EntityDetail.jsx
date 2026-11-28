@@ -94,7 +94,7 @@ export default function EntityDetail() {
           <GlassCard className="!p-3" animate={false}>
             <h4 className="text-[10px] font-semibold tracking-[0.15em] text-zinc-500 mb-2">PROPERTIES</h4>
             <div className="space-y-1.5">
-              {Object.entries(entity.properties).map(([key, value]) => (
+              {Object.entries(entity.properties || {}).map(([key, value]) => (
                 <div key={key} className="flex justify-between items-baseline">
                   <span className="text-[10px] text-zinc-500 uppercase">{key}</span>
                   <span className="text-[11px] font-mono text-zinc-300">{String(value)}</span>
