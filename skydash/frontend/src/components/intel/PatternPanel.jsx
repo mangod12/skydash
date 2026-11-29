@@ -56,14 +56,14 @@ export default function PatternPanel() {
     <div className="h-full overflow-y-auto p-4 space-y-3">
       <div className="flex items-center justify-between mb-2">
         <h3 className="text-[10px] font-bold tracking-[0.15em] text-zinc-400">PATTERN DETECTION</h3>
-        <button onClick={() => setRefreshKey((k) => k + 1)} className="p-1.5 rounded-lg hover:bg-white/5 text-zinc-500 hover:text-zinc-300 transition-colors" title="Refresh">
+        <button type="button" aria-label="Refresh patterns" onClick={() => setRefreshKey((k) => k + 1)} className="p-1.5 rounded-lg hover:bg-white/5 text-zinc-500 hover:text-zinc-300 transition-colors" title="Refresh">
           <RefreshCw size={12} />
         </button>
       </div>
 
       {SECTION_CONFIG.map(({ key, label, icon: Icon, color }) => (
         <div key={key} className={clsx('rounded-xl border', BG_MAP[color])}>
-          <button onClick={() => toggle(key)} className="w-full flex items-center gap-2 px-3 py-2.5 text-left">
+          <button type="button" aria-expanded={!!expanded[key]} onClick={() => toggle(key)} className="w-full flex items-center gap-2 px-3 py-2.5 text-left">
             <Icon size={12} className={COLOR_MAP[color]} />
             <span className="text-[10px] font-bold tracking-[0.12em] text-zinc-300 flex-1">{label}</span>
             <span className="font-mono text-[10px] text-zinc-500">{counts[key]} found</span>
@@ -116,12 +116,12 @@ function PatternCard({ color, title, desc, meta, onMap, onInvestigate }) {
       {meta && <p className="font-mono text-[9px] text-zinc-600">{meta}</p>}
       <div className="flex gap-2 pt-1">
         {onMap && (
-          <button onClick={onMap} className={clsx('flex items-center gap-1 text-[9px] font-semibold tracking-wider', COLOR_MAP[color], 'hover:brightness-125 transition')}>
+          <button type="button" onClick={onMap} className={clsx('flex items-center gap-1 text-[9px] font-semibold tracking-wider', COLOR_MAP[color], 'hover:brightness-125 transition')}>
             <MapPin size={9} /> VIEW ON MAP
           </button>
         )}
         {onInvestigate && (
-          <button onClick={onInvestigate} className="flex items-center gap-1 text-[9px] font-semibold tracking-wider text-zinc-500 hover:text-zinc-300 transition">
+          <button type="button" onClick={onInvestigate} className="flex items-center gap-1 text-[9px] font-semibold tracking-wider text-zinc-500 hover:text-zinc-300 transition">
             <Search size={9} /> INVESTIGATE
           </button>
         )}
