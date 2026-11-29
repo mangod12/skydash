@@ -45,6 +45,8 @@ export default function BearingPanel({ active }) {
             </span>
           </div>
           <button
+            type="button"
+            aria-label="Clear all bearing lines"
             onClick={clearBearingLines}
             className="text-zinc-500 hover:text-red-400 transition-colors"
             title="Clear all"
@@ -59,6 +61,8 @@ export default function BearingPanel({ active }) {
             {UNITS.map((u) => (
               <button
                 key={u}
+                type="button"
+                aria-pressed={unit === u}
                 onClick={() => setUnit(u)}
                 className={`text-[9px] px-1.5 py-0.5 rounded font-mono tracking-wider transition-colors ${
                   unit === u
@@ -73,6 +77,7 @@ export default function BearingPanel({ active }) {
           <div className="h-3 w-px bg-white/[0.06]" />
           <select
             value={speed}
+            aria-label="Travel speed"
             onChange={(e) => setSpeed(Number(e.target.value))}
             className="text-[9px] bg-zinc-900 border border-white/[0.06] rounded px-1.5 py-0.5 text-zinc-300 font-mono"
           >
@@ -116,8 +121,9 @@ function BearingLineRow({ line, index, unit, speed, onRemove }) {
           LINE {String.fromCharCode(65 + index)}
         </span>
         <button
-          onClick={onRemove} aria-label="Remove bearing line"
-          className="opacity-0 group-hover:opacity-100 text-zinc-500 hover:text-red-400 transition-all"
+          type="button"
+          onClick={onRemove} aria-label={`Remove bearing line ${String.fromCharCode(65 + index)}`}
+          className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 text-zinc-500 hover:text-red-400 transition-all"
         >
           <X size={10} />
         </button>
