@@ -97,6 +97,12 @@ describe('ReportGenerator', () => {
     expect(audit).toHaveBeenCalledWith('export', 'export', 'Downloaded HTML report');
   });
 
+  it('labels Z times in UTC regardless of the viewer zone', () => {
+    render(<ReportGenerator open onClose={() => {}} missionId="m1" />);
+    expect(screen.getByText(/CREATED: 2026-02-01 00:00Z/)).toBeTruthy();
+    expect(screen.getByText(/Generated: .*Z by/).textContent).toMatch(/Generated: \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z by/);
+  });
+
   it('print and close call through', () => {
     const print = vi.fn(); window.print = print;
     const onClose = vi.fn();

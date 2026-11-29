@@ -1,6 +1,6 @@
 import { clsx } from 'clsx';
 import { Clock } from 'lucide-react';
-import { format } from 'date-fns';
+import { zuluHM } from '../../utils/zulu';
 
 const SEVERITY_DOT_COLORS = {
   info: 'bg-cyan-400',
@@ -27,7 +27,7 @@ export default function MiniTimeline({ events, totalCount, onViewAll }) {
             </div>
             <div className="min-w-0 flex-1">
               <div className="text-[9px] font-mono tabular-nums text-zinc-500">
-                {format(evt.time, 'HH:mm')}Z
+                {zuluHM(evt.time)}Z
               </div>
               <div className="text-[10px] text-zinc-400 truncate">
                 {evt.description}

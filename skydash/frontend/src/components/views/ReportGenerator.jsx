@@ -2,6 +2,7 @@ import { fmtNum } from '../../utils/fmtNum';
 import { useMemo, useCallback } from 'react';
 import { X, Printer, Copy, Download } from 'lucide-react';
 import { format } from 'date-fns';
+import { zuluDateTime, zuluHMS, zuluIso } from '../../utils/zulu';
 import { useMissionStore } from '../../stores/missionStore';
 import { useIntelStore } from '../../stores/intelStore';
 import { useTelemetryStore } from '../../stores/telemetryStore';
@@ -21,7 +22,7 @@ function buildPlainText(mission, entities, rels, events, fleet, now) {
   const hr = '='.repeat(55), sr = '-'.repeat(55);
   const title = mission?.name || 'General Intelligence Report';
   const status = mission?.status?.toUpperCase() || 'ACTIVE';
-  const created = mission?.created_at ? format(new Date(mission.created_at), 'yyyy-MM-dd HH:mm') + 'Z' : format(now, 'yyyy-MM-dd HH:mm') + 'Z';
+  const created = mission?.created_at ? zuluDateTime(mission.created_at) + 'Z' : zuluDateTime(now) + 'Z';
   const tc = threatCounts(entities);
   const high = entities.filter((e) => e.threatLevel === 'high' || e.threatLevel === 'critical').length;
   const notes = mission?.notes || [];
@@ -35,14 +36,14 @@ function buildPlainText(mission, entities, rels, events, fleet, now) {
   rels.forEach((rel) => { r += `   ${entities.find((e) => e.id === rel.from)?.name || rel.from} --[${rel.type}]--> ${entities.find((e) => e.id === rel.to)?.name || rel.to} (${rel.confidence}%)\n`; });
   if (!rels.length) r += '   No relationships recorded.\n';
   r += `\n5. TIMELINE OF EVENTS\n${sr}\n`;
-  events.slice(0, 25).forEach((e) => { r += `   ${format(e.time, 'HH:mm:ss')} [${e.severity.toUpperCase().padEnd(8)}] ${e.description}\n`; });
+  events.slice(0, 25).forEach((e) => { r += `   ${zuluHMS(e.time)} [${e.severity.toUpperCase().padEnd(8)}] ${e.description}\n`; });
   r += `\n6. ANALYST NOTES\n${sr}\n`;
   notes.forEach((n) => { r += `   - ${n.content}\n`; });
   if (!notes.length) r += '   No analyst notes.\n';
   r += `\n7. FLEET STATUS\n${sr}\n`;
   fleet.forEach((d) => { r += `   ${d.drone_id || d.id} | ALT ${fmtNum(d.altitude, 0)}m | BAT ${fmtNum(d.battery_voltage, 1)}V | SPD ${fmtNum(d.ground_speed, 1)}m/s\n`; });
   if (!fleet.length) r += '   No fleet data available.\n';
-  r += `\n${hr}\nGenerated: ${format(now, "yyyy-MM-dd'T'HH:mm:ss")}Z by ${VERSION}\n${hr}\nEND OF REPORT\n`;
+  r += `\n${hr}\nGenerated: ${zuluIso(now)}Z by ${VERSION}\n${hr}\nEND OF REPORT\n`;
   return r;
 }
 
@@ -69,7 +70,7 @@ export default function ReportGenerator({ open, onClose, missionId }) {
   const now = useMemo(() => new Date(), []);
   const title = mission?.name || 'General Intelligence Report';
   const status = mission?.status?.toUpperCase() || 'ACTIVE';
-  const created = mission?.created_at ? format(new Date(mission.created_at), 'yyyy-MM-dd HH:mm') + 'Z' : format(now, 'yyyy-MM-dd HH:mm') + 'Z';
+  const created = mission?.created_at ? zuluDateTime(mission.created_at) + 'Z' : zuluDateTime(now) + 'Z';
   const tc = threatCounts(entities);
   const high = entities.filter((e) => e.threatLevel === 'high' || e.threatLevel === 'critical').length;
   const notes = useMemo(() => mission?.notes || [], [mission]);
@@ -103,7 +104,7 @@ export default function ReportGenerator({ open, onClose, missionId }) {
     const eventSection = events.length === 0
       ? '<p>No events recorded.</p>'
       : events.slice(0, 25).map((e) =>
-          `<p>${escapeHtml(format(e.time, 'HH:mm:ss'))} [${escapeHtml(e.severity.toUpperCase())}] ${escapeHtml(e.description)}</p>`
+          `<p>${escapeHtml(zuluHMS(e.time))} [${escapeHtml(e.severity.toUpperCase())}] ${escapeHtml(e.description)}</p>`
         ).join('');
 
     const noteSection = notes.length === 0
@@ -136,7 +137,7 @@ ${noteSection}
 <h2>7. FLEET STATUS</h2>
 ${fleetSection}
 <hr>
-<p>Generated: ${escapeHtml(format(now, "yyyy-MM-dd'T'HH:mm:ss"))}Z by ${safeVersion}</p>
+<p>Generated: ${escapeHtml(zuluIso(now))}Z by ${safeVersion}</p>
 </body></html>`;
     const blob = new Blob([full], { type: 'text/html' });
     const a = document.createElement('a');
@@ -221,7 +222,7 @@ ${fleetSection}
         {/* 5. Timeline */}
         <Section n={5} title="TIMELINE OF EVENTS">
           {events.slice(0, 25).map((e) => (
-            <p key={e.id}><span className="text-zinc-500 tabular-nums">{format(e.time, 'HH:mm:ss')}</span> [{e.severity.toUpperCase()}] {e.description}</p>
+            <p key={e.id}><span className="text-zinc-500 tabular-nums">{zuluHMS(e.time)}</span> [{e.severity.toUpperCase()}] {e.description}</p>
           ))}
           {events.length === 0 && <p className="text-zinc-600">No events recorded.</p>}
         </Section>
@@ -242,7 +243,7 @@ ${fleetSection}
 
         {/* Footer */}
         <div className="border-t border-white/10 pt-4 mt-6 text-center text-[10px] text-zinc-600 tracking-wider">
-          Generated: {format(now, "yyyy-MM-dd'T'HH:mm:ss")}Z by {VERSION}
+          Generated: {zuluIso(now)}Z by {VERSION}
         </div>
       </div>
     </div>
