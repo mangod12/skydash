@@ -39,8 +39,10 @@ const TACTICAL_LAYER_LIST = [
 function ToggleSwitch({ on, onChange, label }) {
   return (
     <button
+      type="button"
+      role="switch"
+      aria-checked={on}
       onClick={onChange}
-      aria-pressed={on}
       className="flex items-center justify-between w-full py-1.5 group"
     >
       <span className="text-[11px] text-zinc-300 group-hover:text-zinc-100 transition-colors">
@@ -106,6 +108,8 @@ function LayerPanel({ layers, toggleLayer, onClose }) {
   return (
     <motion.div
       ref={panelRef}
+      role="dialog"
+      aria-label="Map layers"
       initial={{ opacity: 0, y: -8 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -8 }}
