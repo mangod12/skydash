@@ -6,7 +6,7 @@ import MiniTimeline from './MiniTimeline';
 afterEach(cleanup);
 
 const evt = (id, severity, description) => ({
-  id, severity, description, time: new Date('2026-01-01T09:05:00'),
+  id, severity, description, time: new Date('2026-01-01T09:05:00Z'),
 });
 
 describe('MiniTimeline', () => {
