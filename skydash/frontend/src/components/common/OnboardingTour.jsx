@@ -135,6 +135,13 @@ export default function OnboardingTour() {
     return () => window.removeEventListener('resize', update);
   }, [active, finish, step]);
 
+  useEffect(() => {
+    if (!active) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') finish(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [active, finish]);
+
   const next = () => {
     const nextStep = nextAvailableStep(step + 1);
     if (nextStep >= 0) setStep(nextStep);
@@ -167,6 +174,8 @@ export default function OnboardingTour() {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.25, delay: 0.1 }}
+            role="dialog"
+            aria-label={`Product tour, step ${step + 1} of ${STEPS.length}: ${current.title}`}
             className="absolute glass-elevated rounded-xl p-4 max-w-[300px] border border-white/[0.08]"
             style={pos}
           >
@@ -196,7 +205,7 @@ export default function OnboardingTour() {
             </div>
 
             {/* Progress dots */}
-            <div className="flex items-center justify-center gap-1.5 mt-3">
+            <div className="flex items-center justify-center gap-1.5 mt-3" aria-hidden="true">
               {STEPS.map((_, i) => (
                 <div
                   key={i}
