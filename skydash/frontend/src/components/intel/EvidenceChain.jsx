@@ -1,7 +1,7 @@
+/* eslint-disable react-refresh/only-export-components */
 import { useMemo, useState } from 'react';
 import { clsx } from 'clsx';
 import { Shield, ChevronDown, ChevronRight } from 'lucide-react';
-import { format } from 'date-fns';
 import GlassCard from '../common/GlassCard';
 import { useProvenanceStore } from '../../stores/provenanceStore';
 
@@ -20,6 +20,13 @@ const ACTOR_STYLES = {
   osint: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30',  system: 'bg-zinc-500/20 text-zinc-300 border-zinc-500/30',
 };
 
+// Timestamps are labelled Z, so they must be rendered in UTC, not the viewer's zone.
+export function formatZulu(ts) {
+  const d = new Date(ts);
+  if (Number.isNaN(d.getTime())) return '--:--';
+  return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
+}
+
 function ActorBadge({ actor }) {
   return (
     <span className={clsx(
@@ -32,7 +39,7 @@ function ActorBadge({ actor }) {
 }
 
 function ConfidenceBar({ confidence, sourceCount, lastVerified }) {
-  const pct = Math.min(100, Math.max(0, confidence));
+  const pct = Math.min(100, Math.max(0, Number.isFinite(confidence) ? confidence : 0));
   return (
     <div className="mt-3 pt-3 border-t border-white/[0.06]">
       <h5 className="text-[9px] font-semibold tracking-[0.15em] text-zinc-500 mb-2">CONFIDENCE DERIVATION</h5>
@@ -46,7 +53,7 @@ function ConfidenceBar({ confidence, sourceCount, lastVerified }) {
         </div>
         <div className="flex items-center justify-between text-[9px] text-zinc-500">
           <span>Corroboration: <span className="text-zinc-300 font-mono">{sourceCount} sources</span></span>
-          {lastVerified && <span>Verified: <span className="font-mono text-zinc-400">{format(new Date(lastVerified), 'HH:mm')}Z</span></span>}
+          {lastVerified && <span>Verified: <span className="font-mono text-zinc-400">{formatZulu(lastVerified)}Z</span></span>}
         </div>
       </div>
     </div>
@@ -85,6 +92,8 @@ export default function EvidenceChain({ entityId, confidence, defaultExpanded = 
   return (
     <div className="border-t border-white/[0.06] pt-3">
       <button
+        type="button"
+        aria-expanded={expanded}
         onClick={() => setExpanded((v) => !v)}
         className="w-full flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.15em] text-zinc-500 hover:text-zinc-400 transition-colors mb-2"
       >
@@ -111,7 +120,7 @@ export default function EvidenceChain({ entityId, confidence, defaultExpanded = 
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-[9px] font-mono tabular-nums text-zinc-500">
-                        {format(new Date(entry.timestamp), 'HH:mm')}Z
+                        {formatZulu(entry.timestamp)}Z
                       </span>
                       <span className={clsx(
                         'text-[9px] font-bold tracking-[0.12em] uppercase',
