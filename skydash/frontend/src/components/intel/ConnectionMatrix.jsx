@@ -97,6 +97,8 @@ export default function ConnectionMatrix() {
                   key={colEntity.id}
                   isDiag={ri === ci}
                   entity={ri === ci ? rowEntity : null}
+                  rowName={rowEntity.name}
+                  colName={colEntity.name}
                   cell={matrix[ri][ci]}
                   maxCount={maxCount}
                   onClick={() => handleCellClick(rowEntity, colEntity)}
@@ -129,6 +131,8 @@ function MatrixHeader({ sortBy, setSortBy, count }) {
         {SORT_OPTIONS.map((opt) => (
           <button
             key={opt.id}
+            type="button"
+            aria-pressed={sortBy === opt.id}
             onClick={() => setSortBy(opt.id)}
             className={clsx(
               'px-2 py-0.5 rounded text-[8px] font-semibold tracking-[0.1em] transition-colors',
