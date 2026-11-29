@@ -31,6 +31,8 @@ export function CorrelationHeader({
         </div>
         <div className="flex items-center gap-1">
           <button
+            type="button"
+            aria-label="Zoom out"
             onClick={() => onZoom(-1)}
             className="p-1 rounded hover:bg-white/5 text-zinc-500 hover:text-zinc-300 transition-colors"
             title="Zoom out"
@@ -41,6 +43,8 @@ export function CorrelationHeader({
             {zoom.toFixed(1)}x
           </span>
           <button
+            type="button"
+            aria-label="Zoom in"
             onClick={() => onZoom(1)}
             className="p-1 rounded hover:bg-white/5 text-zinc-500 hover:text-zinc-300 transition-colors"
             title="Zoom in"
@@ -56,6 +60,8 @@ export function CorrelationHeader({
           {RANGE_OPTIONS.map((r) => (
             <button
               key={r}
+              type="button"
+              aria-pressed={range === r}
               onClick={() => setRange(r)}
               className={clsx(
                 'px-2 py-0.5 rounded text-[9px] font-mono tracking-wider transition-colors',
@@ -72,6 +78,9 @@ export function CorrelationHeader({
         {/* Entity selector toggle */}
         <div className="relative">
           <button
+            type="button"
+            aria-expanded={selectorOpen}
+            aria-haspopup="true"
             onClick={() => setSelectorOpen((p) => !p)}
             className={clsx(
               'px-2 py-0.5 rounded text-[9px] tracking-wider transition-colors',
@@ -101,6 +110,9 @@ function EntityDropdown({ entities, selectedIds, toggleEntity }) {
       {entities.map((e) => (
         <button
           key={e.id}
+          type="button"
+          role="checkbox"
+          aria-checked={selectedIds.has(e.id)}
           onClick={() => toggleEntity(e.id)}
           className="w-full flex items-center gap-2 px-2 py-1.5 rounded text-left hover:bg-white/5 transition-colors"
         >
