@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Plus, Trash2 } from 'lucide-react';
 import { useIntelStore } from '../../stores/intelStore';
@@ -67,13 +67,20 @@ export default function EntityCreateForm({ open, onClose }) {
 
   const close = () => { setForm(INITIAL); setTagInput(''); onClose(); };
 
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') { setForm(INITIAL); setTagInput(''); onClose(); } };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
   return (
     <AnimatePresence>
       {open && (
         <div className="fixed inset-0 z-50 flex items-start justify-center pt-[10vh]">
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={close} />
-          <motion.form onSubmit={handleSubmit}
+          <motion.form onSubmit={handleSubmit} role="dialog" aria-modal="true" aria-label="Create entity"
             initial={{ opacity: 0, y: -12, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -12, scale: 0.97 }} transition={{ duration: 0.15 }}
             className="relative w-full max-w-md bg-zinc-900/95 border border-white/[0.1] rounded-2xl shadow-2xl backdrop-blur-xl overflow-hidden">
@@ -86,11 +93,11 @@ export default function EntityCreateForm({ open, onClose }) {
             <div className="px-5 py-4 space-y-4 max-h-[60vh] overflow-y-auto scrollbar-thin">
               <div>
                 <Label>NAME</Label>
-                <input value={form.name} onChange={(e) => set('name', e.target.value)} placeholder="Entity name..." className={inputCls} autoFocus required />
+                <input value={form.name} onChange={(e) => set('name', e.target.value)} placeholder="Entity name..." aria-label="Entity name" className={inputCls} autoFocus required />
               </div>
               <div>
                 <Label>TYPE</Label>
-                <select value={form.type} onChange={(e) => set('type', e.target.value)} className={`${inputCls} appearance-none cursor-pointer`}>
+                <select aria-label="Entity type" value={form.type} onChange={(e) => set('type', e.target.value)} className={`${inputCls} appearance-none cursor-pointer`}>
                   {TYPES.map((t) => <option key={t} value={t} className="bg-zinc-900">{t.charAt(0).toUpperCase() + t.slice(1)}</option>)}
                 </select>
               </div>
@@ -112,7 +119,7 @@ export default function EntityCreateForm({ open, onClose }) {
               <div>
                 <Label>CONFIDENCE</Label>
                 <div className="flex items-center gap-3">
-                  <input type="range" min={0} max={100} value={form.confidence} onChange={(e) => set('confidence', +e.target.value)}
+                  <input type="range" aria-label="Confidence" min={0} max={100} value={form.confidence} onChange={(e) => set('confidence', +e.target.value)}
                     className="flex-1 h-1 appearance-none bg-zinc-800 rounded-full outline-none [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:bg-indigo-500 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:cursor-pointer" />
                   <span className="text-xs font-mono tabular-nums text-indigo-400 w-8 text-right">{form.confidence}%</span>
                 </div>
@@ -120,13 +127,13 @@ export default function EntityCreateForm({ open, onClose }) {
               <div>
                 <Label>COORDINATES (OPTIONAL)</Label>
                 <div className="flex gap-2">
-                  <input type="number" step="0.0001" value={form.lat} onChange={(e) => set('lat', e.target.value)} placeholder="Lat" className={inputCls} />
-                  <input type="number" step="0.0001" value={form.lng} onChange={(e) => set('lng', e.target.value)} placeholder="Lng" className={inputCls} />
+                  <input type="number" step="0.0001" value={form.lat} onChange={(e) => set('lat', e.target.value)} placeholder="Lat" aria-label="Latitude" className={inputCls} />
+                  <input type="number" step="0.0001" value={form.lng} onChange={(e) => set('lng', e.target.value)} placeholder="Lng" aria-label="Longitude" className={inputCls} />
                 </div>
               </div>
               <div>
                 <Label>SOURCE</Label>
-                <input value={form.source} onChange={(e) => set('source', e.target.value)} placeholder="Manual Entry" className={inputCls} />
+                <input value={form.source} onChange={(e) => set('source', e.target.value)} placeholder="Manual Entry" aria-label="Source" className={inputCls} />
               </div>
               <div>
                 <Label>TAGS</Label>
@@ -134,22 +141,22 @@ export default function EntityCreateForm({ open, onClose }) {
                   {form.tags.map((tag) => (
                     <span key={tag} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-400 text-[10px]">
                       {tag}
-                      <button type="button" onClick={() => removeTag(tag)} className="hover:text-indigo-200 transition-colors"><X size={8} /></button>
+                      <button type="button" aria-label={`Remove tag ${tag}`} onClick={() => removeTag(tag)} className="hover:text-indigo-200 transition-colors"><X size={8} /></button>
                     </span>
                   ))}
                 </div>
                 <input value={tagInput} onChange={(e) => setTagInput(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addTag(); } }}
-                  placeholder="Type tag, press Enter..." className={inputCls} />
+                  placeholder="Type tag, press Enter..." aria-label="Add tag" className={inputCls} />
               </div>
               <div>
                 <Label>PROPERTIES</Label>
                 <div className="space-y-1.5">
                   {form.props.map((p, i) => (
                     <div key={i} className="flex gap-1.5 items-center">
-                      <input value={p.key} onChange={(e) => updateProp(i, 'key', e.target.value)} placeholder="Key" className={`${inputCls} flex-1`} />
-                      <input value={p.value} onChange={(e) => updateProp(i, 'value', e.target.value)} placeholder="Value" className={`${inputCls} flex-1`} />
-                      <button type="button" onClick={() => removeProp(i)} className="text-zinc-700 hover:text-red-400 transition-colors shrink-0"><Trash2 size={12} /></button>
+                      <input value={p.key} onChange={(e) => updateProp(i, 'key', e.target.value)} placeholder="Key" aria-label={`Property ${i + 1} key`} className={`${inputCls} flex-1`} />
+                      <input value={p.value} onChange={(e) => updateProp(i, 'value', e.target.value)} placeholder="Value" aria-label={`Property ${i + 1} value`} className={`${inputCls} flex-1`} />
+                      <button type="button" aria-label={`Remove property ${i + 1}`} onClick={() => removeProp(i)} className="text-zinc-700 hover:text-red-400 transition-colors shrink-0"><Trash2 size={12} /></button>
                     </div>
                   ))}
                 </div>
