@@ -21,6 +21,8 @@ function FilterTabs({ active, onChange }) {
       {FILTERS.map((f) => (
         <button
           key={f}
+          type="button"
+          aria-pressed={active === f}
           onClick={() => onChange(f)}
           className={clsx(
             'px-2 py-1 rounded text-[9px] font-bold tracking-wider transition-colors',
@@ -107,6 +109,8 @@ export default function IntelFeed() {
         <div className="flex items-center gap-2">
           <LiveIndicator isPaused={isPaused} />
           <button
+            type="button"
+            aria-label={isPaused ? 'Resume auto-scroll' : 'Pause auto-scroll'}
             onClick={() => isPaused ? resume() : pause()}
             className="p-1 rounded hover:bg-white/[0.06] text-zinc-500 hover:text-zinc-300 transition-colors"
             title={isPaused ? 'Resume auto-scroll' : 'Pause auto-scroll'}
@@ -114,6 +118,8 @@ export default function IntelFeed() {
             {isPaused ? <Play size={10} /> : <Pause size={10} />}
           </button>
           <button
+            type="button"
+            aria-label="Clear feed"
             onClick={clear}
             className="p-1 rounded hover:bg-white/[0.06] text-zinc-500 hover:text-zinc-300 transition-colors"
             title="Clear feed"
