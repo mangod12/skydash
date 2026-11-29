@@ -33,7 +33,6 @@ function computeSuggestions(entities, relationships) {
   );
 
   const raw = [];
-  let idCounter = 0;
 
   for (let i = 0; i < entities.length; i++) {
     for (let j = i + 1; j < entities.length; j++) {
@@ -103,7 +102,9 @@ function computeSuggestions(entities, relationships) {
       if (existingPairs.has(pairKey) && reasons.length < 2) continue;
 
       raw.push({
-        id: `sug-${++idCounter}`,
+        // Stable id: a positional counter renumbers after an accept and would
+        // make dismissed ids point at different pairs.
+        id: `sug-${key}`,
         fromEntity: { id: a.id, name: a.name, type: a.type },
         toEntity: { id: b.id, name: b.name, type: b.type },
         suggestedType,

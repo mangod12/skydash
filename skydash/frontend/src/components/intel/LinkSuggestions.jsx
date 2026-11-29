@@ -51,6 +51,8 @@ export default function LinkSuggestions() {
             {pending.length} pending
           </span>
           <button
+            type="button"
+            aria-label="Refresh suggestions"
             onClick={handleRefresh}
             className="text-zinc-600 hover:text-indigo-400 transition-colors"
             title="Refresh suggestions"
@@ -121,12 +123,16 @@ function SuggestionRow({ suggestion, onAccept, onDismiss }) {
 
         <div className="flex gap-1.5">
           <button
+            type="button"
+            aria-label={`Accept link ${fromEntity.name} to ${toEntity.name}`}
             onClick={() => onAccept(suggestion)}
             className="flex items-center gap-1 px-2 py-0.5 rounded text-[9px] font-semibold bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 transition-colors"
           >
             <Check size={9} /> Accept
           </button>
           <button
+            type="button"
+            aria-label={`Dismiss link ${fromEntity.name} to ${toEntity.name}`}
             onClick={() => onDismiss(suggestion)}
             className="flex items-center gap-1 px-2 py-0.5 rounded text-[9px] font-semibold bg-zinc-600/15 text-zinc-500 hover:bg-zinc-600/30 transition-colors"
           >
