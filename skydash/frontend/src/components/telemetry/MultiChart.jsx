@@ -31,6 +31,10 @@ export default function MultiChart() {
   const [activeChart, setActiveChart] = useState('altitude');
 
   const config = CHART_CONFIGS.find((c) => c.id === activeChart);
+  const latest = history.length > 0 ? history[history.length - 1]?.[config.dataKey] : undefined;
+  const chartLabel = Number.isFinite(latest)
+    ? `${config.id} history, ${history.length} points, latest ${latest.toFixed(1)}${config.unit}`
+    : `${config.id} history, ${history.length} points`;
 
   return (
     <div className="space-y-2">
@@ -40,6 +44,8 @@ export default function MultiChart() {
           {CHART_CONFIGS.map((c) => (
             <button
               key={c.id}
+              type="button"
+              aria-pressed={activeChart === c.id}
               onClick={() => setActiveChart(c.id)}
               className={clsx(
                 'px-2 py-1 rounded text-[9px] font-semibold tracking-[0.1em] transition-all duration-150',
@@ -62,7 +68,7 @@ export default function MultiChart() {
       </div>
 
       {/* Chart */}
-      <div className="h-[120px]">
+      <div className="h-[120px]" role="img" aria-label={history.length > 1 ? chartLabel : `${config.id} history, awaiting data`}>
         {history.length > 1 ? (
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={history} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
