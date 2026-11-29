@@ -42,11 +42,14 @@ function TextInput({ position, onSubmit, onCancel }) {
       <Marker position={position} icon={icon} />
       <div className="fixed inset-0 z-[9999] flex items-start justify-center pt-20 pointer-events-none">
         <form
+          role="dialog"
+          aria-label="Place text label"
           className="pointer-events-auto bg-zinc-950/90 backdrop-blur-xl border border-indigo-500/30 rounded-lg px-3 py-2 flex gap-2 items-center"
           onSubmit={(e) => { e.preventDefault(); if (value.trim()) onSubmit(value.trim()); }}
         >
           <input
             autoFocus
+            aria-label="Annotation label"
             value={value}
             onChange={(e) => setValue(e.target.value)}
             placeholder="Label text..."
