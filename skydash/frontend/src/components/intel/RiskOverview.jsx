@@ -65,7 +65,11 @@ function DistributionHistogram({ distribution }) {
   const maxCount = Math.max(...Object.values(distribution), 1);
 
   return (
-    <div className="flex items-end gap-1.5 h-16">
+    <div
+      className="flex items-end gap-1.5 h-16"
+      role="img"
+      aria-label={`Risk distribution: ${RISK_LEVELS.map((l) => `${distribution[l] || 0} ${l}`).join(', ')}`}
+    >
       {RISK_LEVELS.map((level) => {
         const count = distribution[level] || 0;
         const height = maxCount > 0 ? (count / maxCount) * 100 : 0;
