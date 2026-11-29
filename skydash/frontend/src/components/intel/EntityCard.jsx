@@ -58,7 +58,7 @@ function ActivitySparkline({ entityId, threatLevel }) {
   const fill = SPARKLINE_COLORS[threatLevel] || SPARKLINE_COLORS.none;
 
   return (
-    <svg width={60} height={16} className="shrink-0" aria-label="Activity sparkline">
+    <svg width={60} height={16} className="shrink-0" role="img" aria-label={hasActivity ? 'Activity sparkline' : 'Activity sparkline, no recent activity'}>
       {bins.map((count, i) => {
         const barH = hasActivity ? Math.max(Math.min(count * 4, 16), 1) : 1;
         return (
@@ -84,6 +84,9 @@ export default function EntityCard({ entity, selected, onClick, onContextMenu, s
 
   return (
     <motion.button
+      type="button"
+      aria-pressed={selectable ? !!checked : undefined}
+      aria-current={selected ? 'true' : undefined}
       onClick={onClick}
       onContextMenu={(e) => {
         e.preventDefault();
@@ -102,6 +105,7 @@ export default function EntityCard({ entity, selected, onClick, onContextMenu, s
         {/* Selection checkbox */}
         {selectable && (
           <div
+            aria-hidden="true"
             className={clsx(
               'w-4 h-4 rounded shrink-0 mt-0.5 flex items-center justify-center border transition-colors',
               checked
@@ -121,7 +125,11 @@ export default function EntityCard({ entity, selected, onClick, onContextMenu, s
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
             <span className="text-xs font-semibold text-zinc-200 truncate">{entity.name}</span>
-            <div className={clsx('w-2 h-2 rounded-full shrink-0', THREAT_COLORS[entity.threatLevel])} />
+            <div
+              role="img"
+              aria-label={`Threat: ${entity.threatLevel || 'none'}`}
+              className={clsx('w-2 h-2 rounded-full shrink-0', THREAT_COLORS[entity.threatLevel] || THREAT_COLORS.none)}
+            />
             <ActivitySparkline entityId={entity.id} threatLevel={entity.threatLevel} />
           </div>
           <div className="text-[10px] text-zinc-500 mt-0.5 truncate">
