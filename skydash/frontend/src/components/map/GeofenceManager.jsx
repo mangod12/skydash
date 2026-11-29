@@ -14,11 +14,11 @@ function formatSize(fence) {
   return `${fence.points?.length || 0} vertices`;
 }
 
-function ToggleSwitch({ on, onChange, size = 'sm' }) {
+function ToggleSwitch({ on, onChange, label, size = 'sm' }) {
   const w = size === 'sm' ? 'w-7 h-3.5' : 'w-8 h-4';
   const dot = size === 'sm' ? 'w-2.5 h-2.5' : 'w-3 h-3';
   return (
-    <button onClick={onChange} className={clsx('rounded-full relative transition-colors', w, on ? 'bg-indigo-500' : 'bg-zinc-700')}>
+    <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={onChange} className={clsx('rounded-full relative transition-colors', w, on ? 'bg-indigo-500' : 'bg-zinc-700')}>
       <div className={clsx('absolute top-0.5 rounded-full bg-white transition-all', dot, on ? 'left-[14px]' : 'left-0.5')} />
     </button>
   );
@@ -72,11 +72,11 @@ function GeofenceCard({ fence, onToggle, onDelete, onUpdate }) {
           <div className="flex items-center gap-3 mb-2">
             <label className="flex items-center gap-1.5">
               <span className="text-[9px] text-zinc-500 tracking-wider">ENTRY</span>
-              <ToggleSwitch on={!!fence.alertOnEntry} onChange={() => onUpdate(fence.id, { alertOnEntry: !fence.alertOnEntry })} />
+              <ToggleSwitch label={`Alert on entry, ${fence.name}`} on={!!fence.alertOnEntry} onChange={() => onUpdate(fence.id, { alertOnEntry: !fence.alertOnEntry })} />
             </label>
             <label className="flex items-center gap-1.5">
               <span className="text-[9px] text-zinc-500 tracking-wider">EXIT</span>
-              <ToggleSwitch on={!!fence.alertOnExit} onChange={() => onUpdate(fence.id, { alertOnExit: !fence.alertOnExit })} />
+              <ToggleSwitch label={`Alert on exit, ${fence.name}`} on={!!fence.alertOnExit} onChange={() => onUpdate(fence.id, { alertOnExit: !fence.alertOnExit })} />
             </label>
           </div>
 
@@ -97,7 +97,7 @@ function GeofenceCard({ fence, onToggle, onDelete, onUpdate }) {
 
             <div className="ml-auto flex items-center gap-1">
               {ZONE_COLORS.map((c) => (
-                <button key={c} onClick={() => onUpdate(fence.id, { color: c })}
+                <button key={c} aria-label={`Zone colour ${c}`} aria-pressed={fence.color === c} onClick={() => onUpdate(fence.id, { color: c })}
                   className={clsx('w-3 h-3 rounded-full border transition-transform hover:scale-125', fence.color === c ? 'border-white scale-110' : 'border-transparent')}
                   style={{ backgroundColor: c }} />
               ))}
