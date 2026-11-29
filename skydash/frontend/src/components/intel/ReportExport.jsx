@@ -171,6 +171,8 @@ export default function ReportExport() {
           {FORMATS.map((f) => (
             <button
               key={f.id}
+              type="button"
+              aria-pressed={activeFormat === f.id}
               onClick={() => setActiveFormat(f.id)}
               className={clsx(
                 'px-2.5 py-1 rounded-full text-[9px] font-semibold tracking-wider transition-all',
@@ -189,9 +191,11 @@ export default function ReportExport() {
       {activeFormat !== 'dossier' && activeFormat !== 'brief' && (
         <div>
           <span className="text-[9px] font-semibold tracking-[0.12em] text-zinc-600 mb-1.5 block">SCOPE</span>
-          <div className="space-y-1">
+          <div className="space-y-1" role="radiogroup" aria-label="Export scope">
             {SCOPES.map((s) => (
-              <label key={s} className="flex items-center gap-2 cursor-pointer group" onClick={() => setScope(s)}>
+              <label key={s} className="flex items-center gap-2 cursor-pointer group">
+                <input type="radio" name="export-scope" value={s} checked={scope === s}
+                  onChange={() => setScope(s)} className="sr-only" />
                 <span className={clsx(
                   'w-3 h-3 rounded-full border-2 flex items-center justify-center transition-colors',
                   scope === s ? 'border-indigo-400' : 'border-zinc-700 group-hover:border-zinc-500',
