@@ -92,6 +92,8 @@ export default function MiniConsole({ open, onClose }) {
     <AnimatePresence>
       {open && (
         <motion.div
+          role="dialog"
+          aria-label="Console"
           className="fixed bottom-0 left-0 right-0 z-[60] flex flex-col"
           style={{ maxHeight: '40vh' }}
           variants={SLIDE}
@@ -106,7 +108,7 @@ export default function MiniConsole({ open, onClose }) {
             <span className="text-[10px] font-semibold tracking-[0.15em] text-emerald-500/80 uppercase">Console</span>
             <div className="flex-1" />
             <span className="text-[10px] text-zinc-600 font-mono">ESC to close</span>
-            <button onClick={onClose} className="text-zinc-600 hover:text-zinc-400 transition-colors p-0.5" aria-label="Close console">
+            <button type="button" onClick={onClose} className="text-zinc-600 hover:text-zinc-400 transition-colors p-0.5" aria-label="Close console">
               <X size={14} />
             </button>
           </div>
@@ -114,6 +116,9 @@ export default function MiniConsole({ open, onClose }) {
           {/* Output */}
           <div
             ref={scrollRef}
+            role="log"
+            aria-label="Console output"
+            aria-live="polite"
             className="flex-1 overflow-y-auto px-4 py-2 bg-zinc-950/95 backdrop-blur-xl min-h-0"
             style={{ maxHeight: 'calc(40vh - 72px)' }}
           >
@@ -134,6 +139,7 @@ export default function MiniConsole({ open, onClose }) {
               <input
                 ref={inputRef}
                 type="text"
+                aria-label="Console command"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={handleKeyDown}
