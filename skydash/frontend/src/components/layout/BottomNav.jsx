@@ -33,18 +33,21 @@ const MORE_ITEMS = [
 
 const MORE_VIEW_IDS = new Set(MORE_ITEMS.map((item) => item.id));
 
-function BottomNavButton({ item, active, onClick }) {
+function BottomNavButton({ item, active, onClick, expanded }) {
   const setActiveView = useUIStore((s) => s.setActiveView);
 
   return (
     <button
+      type="button"
       data-tour={item.id === 'more' ? undefined : item.id}
       onClick={() => {
         if (onClick) onClick();
         else setActiveView(item.id);
       }}
       aria-label={item.fullLabel || item.label}
-      aria-current={active ? 'page' : undefined}
+      aria-current={active && expanded === undefined ? 'page' : undefined}
+      aria-expanded={expanded}
+      aria-haspopup={expanded === undefined ? undefined : 'true'}
       className={clsx(
         'flex flex-col items-center justify-center flex-1 gap-0.5 py-1.5 min-h-14',
         'transition-all duration-200',
@@ -145,6 +148,7 @@ export default function BottomNav() {
           item={{ id: 'more', icon: MoreHorizontal, label: 'More', fullLabel: 'More navigation' }}
           active={moreOpen || MORE_VIEW_IDS.has(activeView)}
           onClick={() => setMoreOpen((value) => !value)}
+          expanded={moreOpen}
         />
       </nav>
     </div>
