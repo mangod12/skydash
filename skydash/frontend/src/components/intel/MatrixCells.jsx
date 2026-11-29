@@ -46,12 +46,16 @@ export function RowHeader({ entity, connections }) {
   );
 }
 
-export function MatrixCell({ isDiag, entity, cell, maxCount, onClick, onMouseEnter, onMouseLeave }) {
+export function MatrixCell({ isDiag, entity, rowName, colName, cell, maxCount, onClick, onMouseEnter, onMouseLeave }) {
   if (isDiag) {
     const Icon = entity ? (TYPE_ICONS[entity.type] || AlertTriangle) : null;
     const color = entity ? (TYPE_COLORS[entity.type] || 'text-zinc-500') : 'text-zinc-500';
     return (
-      <div className="w-8 h-8 flex items-center justify-center border border-white/[0.04] bg-white/[0.02]">
+      <div
+        role="img"
+        aria-label={entity ? `${entity.name} (self)` : 'Self'}
+        className="w-8 h-8 flex items-center justify-center border border-white/[0.04] bg-white/[0.02]"
+      >
         {Icon && <Icon size={10} className={color} />}
       </div>
     );
@@ -64,7 +68,11 @@ export function MatrixCell({ isDiag, entity, cell, maxCount, onClick, onMouseEnt
 
   return (
     <button
+      type="button"
+      aria-label={`${rowName} and ${colName}: ${count === 0 ? 'no links' : `${count} link${count !== 1 ? 's' : ''}`}`}
       onClick={onClick}
+      onFocus={onMouseEnter}
+      onBlur={onMouseLeave}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
       className={clsx(
