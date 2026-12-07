@@ -93,8 +93,8 @@ export const useFeedStore = create((set, get) => ({
 
   startSimulation: () => {
     if (intervalId) return;
-    const { addItem } = get();
-    scheduleNext(addItem);
+    // Paused means the live feed stops growing; the timer keeps running so resume picks up again.
+    scheduleNext((item) => { if (!get().isPaused) get().addItem(item); });
   },
 
   stopSimulation: () => {
