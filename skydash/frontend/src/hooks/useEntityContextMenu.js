@@ -7,6 +7,7 @@ import { useMapStore } from '../stores/mapStore';
 import { useUIStore } from '../stores/uiStore';
 import { useMissionStore } from '../stores/missionStore';
 import { formatDecimal } from '../utils/coordinates';
+import { useCan } from './useCan';
 
 export default function useEntityContextMenu(show) {
   const selectEntity = useIntelStore((s) => s.selectEntity);
@@ -16,6 +17,7 @@ export default function useEntityContextMenu(show) {
   const setActiveView = useUIStore((s) => s.setActiveView);
   const addEntityToMission = useMissionStore((s) => s.addEntityToMission);
   const getActiveMission = useMissionStore((s) => s.getActiveMission);
+  const canEdit = useCan('analyst');
 
   const openEntityMenu = useCallback((x, y, entity) => {
     const coords = entity.coordinates;
@@ -38,6 +40,7 @@ export default function useEntityContextMenu(show) {
       {
         label: 'Add to Mission',
         icon: Crosshair,
+        disabled: !canEdit,
         action: () => {
           const mission = getActiveMission();
           if (mission) {
@@ -93,6 +96,7 @@ export default function useEntityContextMenu(show) {
         label: 'Delete Entity',
         icon: Trash2,
         danger: true,
+        disabled: !canEdit,
         action: () => {
           if (window.confirm(`Delete "${entity.name}"? This cannot be undone.`)) {
             deleteEntity(entity.id);
@@ -102,7 +106,7 @@ export default function useEntityContextMenu(show) {
     ];
 
     show(x, y, items);
-  }, [show, selectEntity, deleteEntity, setComparedEntity, flyTo, setActiveView, addEntityToMission, getActiveMission]);
+  }, [show, selectEntity, deleteEntity, setComparedEntity, flyTo, setActiveView, addEntityToMission, getActiveMission, canEdit]);
 
   return openEntityMenu;
 }
