@@ -46,9 +46,9 @@ export default function MiniRelGraph({ entity, relationships, entities }) {
       className="block"
     >
       {/* Edges */}
-      {nodes.map((node) => (
+      {nodes.map((node, i) => (
         <line
-          key={`edge-${node.id}`}
+          key={`edge-${i}-${node.id}`}
           x1={CX}
           y1={CY}
           x2={node.x}
@@ -59,10 +59,10 @@ export default function MiniRelGraph({ entity, relationships, entities }) {
       ))}
 
       {/* Connected nodes */}
-      {nodes.map((node) => {
+      {nodes.map((node, i) => {
         const fill = ENTITY_TYPE_COLORS[node.type] || '#71717a';
         return (
-          <g key={`node-${node.id}`}>
+          <g key={`node-${i}-${node.id}`}>
             <circle
               cx={node.x}
               cy={node.y}
