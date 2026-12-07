@@ -133,7 +133,7 @@ function NotesTab({ mission }) {
                 <Trash2 size={10} />
               </button>
             </div>
-            <div className="text-[9px] text-zinc-600 font-mono tabular-nums mt-1.5">{n.created_at ? formatDistanceToNow(new Date(n.created_at), { addSuffix: true }) : ''}</div>
+            <div className="text-[9px] text-zinc-600 font-mono tabular-nums mt-1.5">{n.created_at ? timeAgo(n.created_at, '') : ''}</div>
           </div>
         ))}
         {notes.length === 0 && <div className="text-zinc-700 text-[10px] tracking-wider text-center py-6">NO NOTES YET</div>}
