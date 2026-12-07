@@ -66,7 +66,7 @@ export default function SpatialSearchPanel({ active, center, radius, onRadiusCha
 
             {/* Radius slider */}
             <div className="px-3 py-2 border-b border-white/[0.06]">
-              <input type="range" min={MIN_R} max={MAX_R} step={50} value={radius}
+              <input type="range" aria-label="Search radius" min={MIN_R} max={MAX_R} step={50} value={radius}
                 onChange={(e) => onRadiusChange(Number(e.target.value))}
                 className="w-full h-1 accent-indigo-500 cursor-pointer" />
               <div className="flex justify-between text-[9px] font-mono text-zinc-600 mt-0.5">
