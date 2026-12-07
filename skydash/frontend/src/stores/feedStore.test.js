@@ -1,0 +1,80 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { useFeedStore } from './feedStore';
+
+const item = (id, severity = 'info') => ({ id, severity });
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  useFeedStore.getState().stopSimulation();
+  useFeedStore.setState({ items: [], isPaused: false, filter: 'all' });
+});
+afterEach(() => {
+  useFeedStore.getState().stopSimulation();
+  vi.useRealTimers();
+});
+
+describe('feedStore', () => {
+  it('adds newest first and caps at 100 items', () => {
+    const s = useFeedStore.getState();
+    for (let i = 0; i < 105; i++) s.addItem(item(`i${i}`));
+    const { items } = useFeedStore.getState();
+    expect(items).toHaveLength(100);
+    expect(items[0].id).toBe('i104');
+    expect(items[99].id).toBe('i5');
+  });
+
+  it('filters by severity and returns all for "all"', () => {
+    const s = useFeedStore.getState();
+    s.addItem(item('a', 'critical'));
+    s.addItem(item('b', 'info'));
+    expect(useFeedStore.getState().getFiltered()).toHaveLength(2);
+    s.setFilter('critical');
+    expect(useFeedStore.getState().getFiltered().map((i) => i.id)).toEqual(['a']);
+  });
+
+  it('clears items', () => {
+    useFeedStore.getState().addItem(item('a'));
+    useFeedStore.getState().clear();
+    expect(useFeedStore.getState().items).toEqual([]);
+  });
+
+  it('simulation emits generated items every 3 to 8 seconds', () => {
+    useFeedStore.getState().startSimulation();
+    vi.advanceTimersByTime(2900);
+    expect(useFeedStore.getState().items).toHaveLength(0);
+    vi.advanceTimersByTime(60000);
+    const { items } = useFeedStore.getState();
+    expect(items.length).toBeGreaterThanOrEqual(7);
+    expect(items.length).toBeLessThanOrEqual(20);
+    expect(items[0]).toEqual(expect.objectContaining({
+      id: expect.stringMatching(/^feed-/), category: expect.any(String), title: expect.any(String),
+    }));
+  });
+
+  it('does not start a second timer when started twice', () => {
+    useFeedStore.getState().startSimulation();
+    useFeedStore.getState().startSimulation();
+    vi.advanceTimersByTime(8100);
+    expect(useFeedStore.getState().items).toHaveLength(1);
+  });
+
+  it('stopSimulation stops new items and allows restart', () => {
+    useFeedStore.getState().startSimulation();
+    useFeedStore.getState().stopSimulation();
+    vi.advanceTimersByTime(30000);
+    expect(useFeedStore.getState().items).toHaveLength(0);
+    useFeedStore.getState().startSimulation();
+    vi.advanceTimersByTime(8100);
+    expect(useFeedStore.getState().items).toHaveLength(1);
+  });
+
+  it('pause stops the simulated feed from growing and resume restarts it', () => {
+    useFeedStore.getState().startSimulation();
+    useFeedStore.getState().pause();
+    vi.advanceTimersByTime(30000);
+    expect(useFeedStore.getState().items).toHaveLength(0);
+    useFeedStore.getState().resume();
+    vi.advanceTimersByTime(8100);
+    expect(useFeedStore.getState().items.length).toBeGreaterThan(0);
+  });
+});
