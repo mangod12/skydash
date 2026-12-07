@@ -1,0 +1,52 @@
+// @vitest-environment jsdom
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { render, cleanup, fireEvent } from '@testing-library/react';
+
+vi.mock('framer-motion', () => {
+  const strip = ({ children, className, onClick, style }) => (
+    <div className={className} onClick={onClick} style={style}>{children}</div>
+  );
+  return { motion: { div: strip }, AnimatePresence: ({ children }) => <>{children}</> };
+});
+
+import InfoPanel from './InfoPanel';
+
+afterEach(cleanup);
+
+describe('InfoPanel', () => {
+  it('renders nothing when closed', () => {
+    const { container } = render(<InfoPanel open={false} onClose={() => {}} />);
+    expect(container.textContent).toBe('');
+  });
+
+  it('renders the guide heading and every section when open', () => {
+    const { container } = render(<InfoPanel open onClose={() => {}} />);
+    const text = container.textContent;
+    expect(text).toContain('SKYDASH GUIDE');
+    for (const t of ['VIEWS', 'MAP TOOLS', 'INTEL FEATURES', 'KEYBOARD SHORTCUTS', 'DEMO SCENARIO']) {
+      expect(text).toContain(t);
+    }
+  });
+
+  it('lists the documented keyboard shortcuts as kbd elements', () => {
+    const { container } = render(<InfoPanel open onClose={() => {}} />);
+    const keys = [...container.querySelectorAll('kbd')].map((k) => k.textContent);
+    expect(keys).toEqual(expect.arrayContaining(['D', 'M', 'T', 'I', 'Ctrl+K', 'B', '?', 'Esc']));
+  });
+
+  it('closes via the close button', () => {
+    const onClose = vi.fn();
+    const { getByLabelText } = render(<InfoPanel open onClose={onClose} />);
+    fireEvent.click(getByLabelText('Close guide'));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('closes when the backdrop is clicked but not when content is clicked', () => {
+    const onClose = vi.fn();
+    const { container, getByText } = render(<InfoPanel open onClose={onClose} />);
+    fireEvent.click(getByText('SKYDASH GUIDE'));
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(container.querySelector('.bg-black\\/60'));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
