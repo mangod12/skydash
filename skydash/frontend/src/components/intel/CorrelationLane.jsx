@@ -75,7 +75,6 @@ export default function CorrelationLane({
         fontSize={7}
         fontFamily="'JetBrains Mono', monospace"
         letterSpacing="0.12em"
-        textTransform="uppercase"
       >
         {upperLabel(entity.type)}
       </text>
