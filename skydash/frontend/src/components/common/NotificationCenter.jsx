@@ -8,6 +8,7 @@ import { useUIStore } from '../../stores/uiStore';
 import { useMapStore } from '../../stores/mapStore';
 import VirtualList from './VirtualList';
 import { useDialogFocus } from '../../hooks/useDialogFocus';
+import { zuluHM } from '../../utils/zulu';
 
 const TABS = ['attention', 'all', 'alert', 'intel', 'system', 'mission'];
 
@@ -91,7 +92,7 @@ function NotificationItem({ notification, onDismiss, onClose }) {
               <span className={clsx('ml-2 uppercase', status === 'escalated' ? 'text-red-400' : 'text-emerald-400')}>
                 {status}
                 {notification.statusBy && notification.statusAt
-                  ? ` · ${notification.statusBy} · ${new Date(notification.statusAt).toISOString().slice(11, 16)}Z`
+                  ? ` · ${notification.statusBy} · ${zuluHM(notification.statusAt)}Z`
                   : ''}
               </span>
             )}

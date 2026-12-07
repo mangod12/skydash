@@ -3,6 +3,7 @@ import { WifiOff } from 'lucide-react';
 import { useTelemetryStore } from '../../stores/telemetryStore';
 import { BACKEND_CONFIGURED } from '../../utils/runtimeConfig';
 import { formatAge } from '../../utils/formatAge';
+import { zuluHMS } from '../../utils/zulu';
 
 /**
  * Degraded-mode banner. Appears after 5s of continuous disconnection so a
@@ -35,8 +36,8 @@ export default function ConnectionLost() {
 
   if (!BACKEND_CONFIGURED || lostAt == null) return null;
 
-  const lastTime = lastUpdate
-    ? new Date(lastUpdate).toISOString().slice(11, 19) + 'Z'
+  const lastTime = Number.isFinite(new Date(lastUpdate).getTime()) && lastUpdate
+    ? zuluHMS(lastUpdate) + 'Z'
     : null;
 
   return (
