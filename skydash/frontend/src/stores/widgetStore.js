@@ -28,7 +28,10 @@ function loadFromStorage() {
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (parsed.version !== STORAGE_VERSION) return null;
-    return parsed.widgets;
+    const { widgets } = parsed;
+    const valid = Array.isArray(widgets) && widgets.every((w) => w && typeof w.id === 'string'
+      && typeof w.type === 'string' && [w.x, w.y, w.w, w.h].every(Number.isFinite));
+    return valid ? widgets : null;
   } catch {
     return null;
   }
@@ -72,10 +75,12 @@ export const useWidgetStore = create((set, get) => ({
   },
 
   resizeWidget: (id, w, h) => {
-    const clamped = { w: Math.max(2, Math.min(12, w)), h: Math.max(2, Math.min(8, h)) };
-    const next = get().widgets.map((wid) =>
-      wid.id === id ? { ...wid, w: clamped.w, h: clamped.h } : wid,
-    );
+    const next = get().widgets.map((wid) => {
+      if (wid.id !== id) return wid;
+      const nw = Number.isFinite(w) ? w : wid.w;
+      const nh = Number.isFinite(h) ? h : wid.h;
+      return { ...wid, w: Math.max(2, Math.min(12, nw)), h: Math.max(2, Math.min(8, nh)) };
+    });
     persistWidgets(next);
     set({ widgets: next });
   },
