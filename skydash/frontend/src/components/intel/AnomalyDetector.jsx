@@ -14,7 +14,7 @@ function detectAnomalies(history) {
   const fields = ['altitude', 'speed', 'battery', 'signal'];
 
   for (const field of fields) {
-    const values = history.map((h) => h[field]).filter((v) => v != null);
+    const values = history.map((h) => h[field]).filter((v) => Number.isFinite(v));
     if (values.length < 10) continue;
 
     const mean = values.reduce((a, b) => a + b, 0) / values.length;
@@ -84,9 +84,9 @@ export default function AnomalyDetector() {
         <AlertOctagon size={10} className="text-amber-400" /> ANOMALIES ({anomalies.length})
       </h4>
       <div className="space-y-1.5">
-        {anomalies.map((a, i) => (
+        {anomalies.map((a) => (
           <div
-            key={i}
+            key={`${a.field}-${a.type || 'deviation'}`}
             className={clsx(
               'flex items-center gap-2 p-2 rounded-lg text-[10px] border',
               a.type === 'trend'
