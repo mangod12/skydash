@@ -5,6 +5,7 @@ import { useTelemetryStore } from '../../stores/telemetryStore';
 import { useIntelStore } from '../../stores/intelStore';
 import { useMapStore } from '../../stores/mapStore';
 import { ADSB_CONFIGURED } from '../../utils/runtimeConfig';
+import { zuluHMS } from '../../utils/zulu';
 
 const STATUS_STYLES = {
   connected: { dot: 'bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.6)]', label: 'text-emerald-400', bar: 'bg-emerald-500' },
@@ -17,7 +18,8 @@ const STATUS_STYLES = {
 function formatTimestamp(ts) {
   if (!ts) return null;
   const d = new Date(ts);
-  return d.toISOString().slice(11, 19) + 'Z';
+  if (Number.isNaN(d.getTime())) return null;
+  return zuluHMS(d) + 'Z';
 }
 
 function useDataSources() {
@@ -146,7 +148,7 @@ function SourceCard({ source }) {
           {source.health > 0 ? `${source.health}%` : source.note || '—'}
         </span>
       </div>
-      {source.lastFetch && (
+      {source.lastFetch && formatTimestamp(source.lastFetch) && (
         <div className="ml-[30px] mt-1">
           <span className="text-[8px] text-zinc-700 font-mono">
             Last fetch: {formatTimestamp(source.lastFetch)}

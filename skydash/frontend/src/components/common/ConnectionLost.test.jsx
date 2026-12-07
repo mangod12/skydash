@@ -28,3 +28,17 @@ it('shows a current age on its first lost-link render, even if data arrived afte
   act(() => { vi.advanceTimersByTime(1); });
   expect(screen.queryByRole('alert')).toBeNull();
 });
+
+it('does not crash on a non-finite lastUpdate and falls back to the no-data message', () => {
+  useTelemetryStore.setState({ isConnected: false, lastUpdate: NaN });
+  render(<ConnectionLost />);
+  act(() => { vi.advanceTimersByTime(5001); });
+  expect(screen.getByRole('alert').textContent).toContain('No telemetry received yet');
+});
+
+it('shows the last update time in UTC', () => {
+  useTelemetryStore.setState({ isConnected: false, lastUpdate: Date.parse('2026-11-17T19:59:30Z') });
+  render(<ConnectionLost />);
+  act(() => { vi.advanceTimersByTime(5001); });
+  expect(screen.getByRole('alert').textContent).toContain('last known state from 19:59:30Z');
+});

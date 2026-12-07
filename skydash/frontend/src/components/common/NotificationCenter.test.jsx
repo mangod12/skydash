@@ -54,6 +54,12 @@ describe('NotificationCenter alert workflow', () => {
     expect(useAuditStore.getState().entries[0]).toMatchObject({ action: 'acknowledge', category: 'alert' });
   });
 
+  it('does not crash on an invalid statusAt', () => {
+    seed([{ type: 'alert', severity: 'warning', title: 'Low battery', message: 'm', status: 'escalated', statusBy: 'cmdr.lee', statusAt: 'garbage' }]);
+    render(<NotificationCenter isOpen onClose={() => {}} />);
+    expect(screen.getByText(/escalated · cmdr\.lee · --:--Z/i)).toBeTruthy();
+  });
+
   it('escalating keeps the alert in the queue, marks it escalated and removes the escalate button', () => {
     seed([{ type: 'alert', severity: 'warning', title: 'Low battery', message: 'm' }]);
     render(<NotificationCenter isOpen onClose={() => {}} />);

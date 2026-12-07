@@ -48,6 +48,14 @@ describe('DataSources', () => {
     expect(c.queryByText(/Last fetch/)).toBeNull();
   });
 
+  it('does not crash when an entity has an out-of-range lastSeen', () => {
+    state.intel = { entities: [{ id: 'a', lastSeen: 1e20 }], events: [] };
+    render(<DataSources />);
+    const c = within(card('ENTITY DATABASE'));
+    expect(c.getByText('CONNECTED')).toBeTruthy();
+    expect(c.queryByText(/Last fetch/)).toBeNull();
+  });
+
   it('shows the fleet connected with drone count, latency and a UTC fetch time', () => {
     state.telemetry = { isConnected: true, fleet: [{}, {}, {}], latency: 18 };
     render(<DataSources />);
