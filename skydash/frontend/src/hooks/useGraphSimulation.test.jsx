@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/react';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import useGraphSimulation from './useGraphSimulation';
 
 afterEach(cleanup);
@@ -32,10 +32,11 @@ function baseProps(over = {}) {
   };
 }
 
-let simRef;
+const holder = { simRef: null };
 function Harness(props) {
   const svgRef = useRef(null);
-  simRef = useGraphSimulation({ svgRef, ...props });
+  const simRef = useGraphSimulation({ svgRef, ...props });
+  useEffect(() => { holder.simRef = simRef; });
   return <svg ref={svgRef} data-testid="svg" />;
 }
 
@@ -127,7 +128,7 @@ describe('useGraphSimulation', () => {
 
   it('exposes the simulation and stops it on unmount', () => {
     const { unmount } = mount();
-    const sim = simRef.current;
+    const sim = holder.simRef.current;
     expect(sim.nodes()).toHaveLength(3);
     const stop = vi.spyOn(sim, 'stop');
     unmount();
@@ -136,10 +137,10 @@ describe('useGraphSimulation', () => {
 
   it('adds a radial force only for the radial layout', () => {
     mount({ layout: 'radial' });
-    expect(simRef.current.force('radial')).toBeTruthy();
+    expect(holder.simRef.current.force('radial')).toBeTruthy();
     cleanup();
     mount({ layout: 'force' });
-    expect(simRef.current.force('radial')).toBeUndefined();
+    expect(holder.simRef.current.force('radial')).toBeUndefined();
   });
 
   it('rebuilds without duplicating nodes when entities change', () => {
