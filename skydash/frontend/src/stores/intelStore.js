@@ -133,6 +133,8 @@ const SEED_EVENTS = [
   { id: 'evt-011', time: Date.now() - 60000, type: 'alert', description: 'TANGO-7 entered Compound ECHO restricted zone — elevated threat', entityId: 'ent-002', severity: 'critical' },
 ];
 
+let eventSeq = 0;
+
 export const useIntelStore = create((set, get) => ({
   entities: SEED_ENTITIES,
   relationships: SEED_RELATIONSHIPS,
@@ -327,6 +329,6 @@ export const useIntelStore = create((set, get) => ({
   })),
 
   addEvent: (event) => set((s) => ({
-    events: [...s.events, normalizeIntelEvent({ ...event, id: `evt-${Date.now()}`, time: Date.now() })],
+    events: [...s.events, normalizeIntelEvent({ ...event, id: `evt-${Date.now()}-${++eventSeq}`, time: Date.now() })],
   })),
 }));
