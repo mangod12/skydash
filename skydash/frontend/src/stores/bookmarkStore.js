@@ -34,7 +34,18 @@ const loadBookmarks = () => {
     const saved = JSON.parse(raw);
     // Version check — discard stale data on schema change
     if (!saved || saved.version !== STORAGE_VERSION) return DEFAULT_BOOKMARKS;
-    return Array.isArray(saved.bookmarks) ? saved.bookmarks : DEFAULT_BOOKMARKS;
+    if (!Array.isArray(saved.bookmarks)) return DEFAULT_BOOKMARKS;
+    // Drop malformed or duplicate entries so a hand-edited payload cannot crash the bar.
+    const seen = new Set();
+    return saved.bookmarks.filter((b) => {
+      const ok = b && typeof b === 'object' && typeof b.id === 'string' && b.id
+        && typeof b.name === 'string' && b.name.trim()
+        && (b.type === 'filter' || b.type === 'mapview')
+        && b.config && typeof b.config === 'object' && !Array.isArray(b.config)
+        && !seen.has(b.id);
+      if (ok) seen.add(b.id);
+      return ok;
+    });
   } catch {
     return DEFAULT_BOOKMARKS;
   }
