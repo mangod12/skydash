@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 
 let annotationSeq = 0;
+let bearingSeq = 0;
 
 export const useMapStore = create((set) => ({
   center: [37.7755, -122.4180],
@@ -41,7 +42,7 @@ export const useMapStore = create((set) => ({
   addBearingLine: (line) => set((s) => ({
     bearingLines: s.bearingLines.length >= 5
       ? s.bearingLines
-      : [...s.bearingLines, { ...line, id: `brg-${Date.now()}` }],
+      : [...s.bearingLines, { ...line, id: `brg-${Date.now()}-${++bearingSeq}` }],
   })),
 
   removeBearingLine: (id) => set((s) => ({
