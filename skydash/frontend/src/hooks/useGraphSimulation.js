@@ -118,7 +118,9 @@ export default function useGraphSimulation({
       nodeMap[e.id] = { ...e, x: width / 2 + (Math.random() - 0.5) * 100, y: height / 2 + (Math.random() - 0.5) * 100 };
     });
     const nodes = Object.values(nodeMap);
-    const links = edges.filter((e) => nodeMap[e.source] && nodeMap[e.target]);
+    // Copy the edges: forceLink rewrites source/target into node objects, which would
+    // corrupt the caller's edge list and drop every edge on the next render.
+    const links = edges.filter((e) => nodeMap[e.source] && nodeMap[e.target]).map((e) => ({ ...e }));
 
     if (nodes.length === 0) { svg.selectAll('*').remove(); return; }
 
