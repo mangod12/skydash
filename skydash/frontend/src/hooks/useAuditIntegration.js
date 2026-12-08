@@ -9,10 +9,11 @@ import { audit } from '../stores/auditStore';
  * Mount once at app root level.
  */
 export default function useAuditIntegration() {
-  const prevEntities = useRef(null);
-  const prevAnnotations = useRef(null);
-  const prevMissions = useRef(null);
-  const prevMissionEntities = useRef({});
+  // Seed from the current state so the very first change after mount is logged too.
+  const prevEntities = useRef(useIntelStore.getState().entities);
+  const prevAnnotations = useRef(useMapStore.getState().annotations);
+  const prevMissions = useRef(useMissionStore.getState().missions);
+  const prevMissionEntities = useRef(buildEntityMap(useMissionStore.getState().missions));
 
   // Intel: entity additions
   useEffect(() => {
@@ -39,7 +40,7 @@ export default function useAuditIntegration() {
       if (curr.length > prev.length) {
         const prevIds = new Set(prev.map((a) => a.id));
         curr.filter((a) => !prevIds.has(a.id)).forEach((a) => {
-          audit('annotate', 'map', `Placed ${a.type} #${a.label || a.id.slice(-4)}`);
+          audit('annotate', 'map', `Placed ${a.type} #${a.label || String(a.id ?? '').slice(-4)}`);
         });
       } else if (curr.length < prev.length) {
         audit('delete', 'map', `Removed ${prev.length - curr.length} annotation(s)`);

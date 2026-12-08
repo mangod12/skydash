@@ -1,5 +1,7 @@
 import { create } from 'zustand';
 
+let annotationSeq = 0;
+
 export const useMapStore = create((set) => ({
   center: [37.7755, -122.4180],
   zoom: 14,
@@ -55,7 +57,7 @@ export const useMapStore = create((set) => ({
   annotationMode: null,
 
   addAnnotation: (annotation) => set((s) => ({
-    annotations: [...s.annotations, { ...annotation, id: `ann-${Date.now()}`, createdAt: Date.now() }],
+    annotations: [...s.annotations, { ...annotation, id: `ann-${Date.now()}-${++annotationSeq}`, createdAt: Date.now() }],
     annotationMode: annotation.type === 'pin' ? s.annotationMode : null,
   })),
 

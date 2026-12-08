@@ -56,3 +56,16 @@ it.each([NaN, Infinity, -Infinity, '90', {}, true])('keeps malformed heading and
   expect(useMapStore.getState().dronePosition.heading).toBeUndefined();
   expect(useMapStore.getState().flightPath[0].alt).toBeNull();
 });
+
+describe('mapStore annotation ids', () => {
+  it('gives annotations added in the same millisecond distinct ids', async () => {
+    const { useMapStore } = await import('./mapStore');
+    useMapStore.setState({ annotations: [] });
+    useMapStore.getState().addAnnotation({ type: 'pin', positions: [[0, 0]], label: '1' });
+    useMapStore.getState().addAnnotation({ type: 'pin', positions: [[1, 1]], label: '2' });
+    const [a, b] = useMapStore.getState().annotations;
+    expect(a.id).not.toBe(b.id);
+    useMapStore.getState().removeAnnotation(a.id);
+    expect(useMapStore.getState().annotations.map((x) => x.label)).toEqual(['2']);
+  });
+});
