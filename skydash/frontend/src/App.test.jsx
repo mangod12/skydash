@@ -1,0 +1,75 @@
+// @vitest-environment jsdom
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { render, cleanup, waitFor } from '@testing-library/react';
+
+const h = vi.hoisted(() => ({
+  ui: { activeView: 'dashboard' },
+  auth: { token: null, authEnabled: false, checkAuth: vi.fn() },
+  intel: { fetchIntel: vi.fn() },
+}));
+vi.mock('./stores/uiStore', () => ({ useUIStore: (sel) => sel(h.ui) }));
+vi.mock('./stores/authStore', () => ({ useAuthStore: (sel) => sel(h.auth) }));
+vi.mock('./stores/intelStore', () => ({ useIntelStore: (sel) => sel(h.intel) }));
+vi.mock('./components/layout/Shell', () => ({ default: ({ children }) => <div data-testid="shell">{children}</div> }));
+vi.mock('./components/common/LoginScreen', () => ({ default: () => <div data-testid="login" /> }));
+vi.mock('./components/common/IdleGuard', () => ({ default: () => <div data-testid="idle" /> }));
+vi.mock('./components/views/DashboardView', () => ({ default: () => <div data-testid="v-dashboard" /> }));
+vi.mock('./components/views/FullMapView', () => ({ default: () => <div data-testid="v-map" /> }));
+vi.mock('./components/views/IntelView', () => ({ default: () => <div data-testid="v-intel" /> }));
+vi.mock('./components/views/TelemetryView', () => ({ default: () => <div data-testid="v-telemetry" /> }));
+vi.mock('./components/views/AnalyticsView', () => ({ default: () => <div data-testid="v-analytics" /> }));
+vi.mock('./components/views/MissionView', () => ({ default: () => <div data-testid="v-missions" /> }));
+vi.mock('./components/views/ScenarioLabView', () => ({ default: () => <div data-testid="v-scenario" /> }));
+vi.mock('./components/views/SettingsView', () => ({ default: () => <div data-testid="v-settings" /> }));
+
+import App from './App';
+
+beforeEach(() => {
+  h.ui.activeView = 'dashboard';
+  h.auth.token = null;
+  h.auth.authEnabled = false;
+  h.auth.checkAuth.mockReset();
+  h.intel.fetchIntel.mockReset();
+});
+afterEach(cleanup);
+
+describe('App', () => {
+  it.each([
+    ['dashboard', 'v-dashboard'], ['unknown-view', 'v-dashboard'], ['map', 'v-map'],
+    ['telemetry', 'v-telemetry'], ['intel', 'v-intel'], ['entities', 'v-intel'], ['timeline', 'v-intel'],
+    ['analytics', 'v-analytics'], ['missions', 'v-missions'], ['scenario', 'v-scenario'], ['settings', 'v-settings'],
+  ])('routes %s to %s', async (view, id) => {
+    h.ui.activeView = view;
+    const { findByTestId } = render(<App />);
+    expect(await findByTestId(id)).toBeTruthy();
+  });
+
+  it('checks auth on mount and loads intel when auth is off', async () => {
+    render(<App />);
+    expect(h.auth.checkAuth).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(h.intel.fetchIntel).toHaveBeenCalled());
+  });
+
+  it('shows the login screen and skips intel when auth is on without a token', () => {
+    h.auth.authEnabled = true;
+    const { queryByTestId } = render(<App />);
+    expect(queryByTestId('login')).toBeTruthy();
+    expect(queryByTestId('shell')).toBeNull();
+    expect(h.intel.fetchIntel).not.toHaveBeenCalled();
+  });
+
+  it('shows the app and idle guard once signed in', () => {
+    h.auth.authEnabled = true;
+    h.auth.token = 'tok';
+    const { queryByTestId } = render(<App />);
+    expect(queryByTestId('shell')).toBeTruthy();
+    expect(queryByTestId('idle')).toBeTruthy();
+    expect(h.intel.fetchIntel).toHaveBeenCalled();
+  });
+
+  it('does not fetch intel while auth status is still unknown', () => {
+    h.auth.authEnabled = null;
+    render(<App />);
+    expect(h.intel.fetchIntel).not.toHaveBeenCalled();
+  });
+});
