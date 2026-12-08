@@ -2,7 +2,7 @@ import { clsx } from 'clsx';
 import { useIntelStore } from '../../stores/intelStore';
 
 const THREAT_LEVELS = ['none', 'low', 'medium', 'high', 'critical'];
-const ENTITY_TYPES = ['person', 'vehicle', 'building', 'device', 'event'];
+const ENTITY_TYPES = ['person', 'vehicle', 'building', 'device', 'event', 'organization'];
 
 const CELL_COLORS = {
   0: 'bg-zinc-800/30',
