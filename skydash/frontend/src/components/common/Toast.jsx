@@ -53,6 +53,7 @@ export default function ToastContainer({ recordedReview = false }) {
           return (
             <motion.div
               key={t.id}
+              role={t.type === 'error' || t.type === 'warning' ? 'alert' : 'status'}
               initial={{ opacity: 0, x: 40, scale: 0.95 }}
               animate={{ opacity: 1, x: 0, scale: 1 }}
               exit={{ opacity: 0, x: 40, scale: 0.95 }}
