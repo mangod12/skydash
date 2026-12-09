@@ -24,7 +24,9 @@ function readToken() {
 function readUser() {
   if (!storage) return null;
   try {
-    return JSON.parse(storage.getItem('skydash_user') || 'null');
+    const user = JSON.parse(storage.getItem('skydash_user') || 'null');
+    // A tampered or stale value (string, number, array) must not become the session user.
+    return user && typeof user === 'object' && !Array.isArray(user) && typeof user.username === 'string' ? user : null;
   } catch {
     return null;
   }

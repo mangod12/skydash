@@ -100,3 +100,23 @@ describe('login with blocked storage writes', () => {
     expect(removeItem).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('restoring the saved user', () => {
+  const load = async (raw) => {
+    vi.stubGlobal('localStorage', { getItem: (k) => (k === 'skydash_user' ? raw : k === 'skydash_token' ? 't' : null), removeItem: vi.fn(), setItem: vi.fn() });
+    vi.resetModules();
+    return (await import('./authStore')).useAuthStore.getState().user;
+  };
+
+  it('restores a valid saved user', async () => {
+    expect(await load(JSON.stringify({ username: 'ana', role: 'viewer' }))).toEqual({ username: 'ana', role: 'viewer' });
+  });
+
+  it.each(['"admin"', '5', '[1,2]', '{"role":"viewer"}', '{"username":7}', 'null', '{bad'])('ignores malformed saved user %s', async (raw) => {
+    expect(await load(raw)).toBeNull();
+  });
+
+  it('has no user when nothing is saved', async () => {
+    expect(await load(null)).toBeNull();
+  });
+});
