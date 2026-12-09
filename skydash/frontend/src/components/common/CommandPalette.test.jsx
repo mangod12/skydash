@@ -43,6 +43,13 @@ describe('CommandPalette', () => {
     expect(screen.queryByPlaceholderText('Search everything...')).toBeNull();
   });
 
+  it('is exposed as a modal dialog when open', () => {
+    render(<CommandPalette />);
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.getAttribute('aria-modal')).toBe('true');
+    expect(dialog.getAttribute('aria-label')).toBe('Command palette');
+  });
+
   it('shows at most five commands before a query is typed', () => {
     render(<CommandPalette />);
     expect(screen.getByText('Go to Dashboard')).toBeTruthy();

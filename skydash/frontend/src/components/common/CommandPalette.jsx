@@ -90,7 +90,7 @@ export default function CommandPalette() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-[20vh]">
+    <div role="dialog" aria-modal="true" aria-label="Command palette" className="fixed inset-0 z-50 flex items-start justify-center pt-[20vh]">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={close} />
       <Command
         className="relative w-full max-w-lg bg-zinc-900/95 border border-white/[0.1] rounded-2xl shadow-2xl overflow-hidden backdrop-blur-xl"
