@@ -151,7 +151,7 @@ ${fleetSection}
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[200] flex items-start justify-center overflow-y-auto bg-black/80 backdrop-blur-sm print:bg-white print:backdrop-blur-none">
+    <div role="dialog" aria-modal="true" aria-label="Mission report" className="fixed inset-0 z-[200] flex items-start justify-center overflow-y-auto bg-black/80 backdrop-blur-sm print:bg-white print:backdrop-blur-none">
       <style>{`@media print{.no-print{display:none!important}.print-report{background:#fff!important;color:#000!important;border:none!important;box-shadow:none!important;backdrop-filter:none!important}.print-report *{color:#000!important;border-color:#333!important}.print-report table th{background:#e5e7eb!important}}`}</style>
 
       <div className="no-print fixed top-4 right-4 z-[210] flex gap-2">

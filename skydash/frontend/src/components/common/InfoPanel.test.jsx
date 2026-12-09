@@ -3,8 +3,8 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/react';
 
 vi.mock('framer-motion', () => {
-  const strip = ({ children, className, onClick, style }) => (
-    <div className={className} onClick={onClick} style={style}>{children}</div>
+  const strip = ({ children, className, onClick, style, role, 'aria-modal': ariaModal, 'aria-label': ariaLabel }) => (
+    <div className={className} onClick={onClick} style={style} role={role} aria-modal={ariaModal} aria-label={ariaLabel}>{children}</div>
   );
   return { motion: { div: strip }, AnimatePresence: ({ children }) => <>{children}</> };
 });
@@ -26,6 +26,13 @@ describe('InfoPanel', () => {
     for (const t of ['VIEWS', 'MAP TOOLS', 'INTEL FEATURES', 'KEYBOARD SHORTCUTS', 'DEMO SCENARIO']) {
       expect(text).toContain(t);
     }
+  });
+
+  it('is exposed as a modal dialog', () => {
+    const { container } = render(<InfoPanel open onClose={() => {}} />);
+    const dialog = container.querySelector('[role="dialog"]');
+    expect(dialog.getAttribute('aria-modal')).toBe('true');
+    expect(dialog.getAttribute('aria-label')).toBe('SkyDash guide');
   });
 
   it('lists the documented keyboard shortcuts as kbd elements', () => {
