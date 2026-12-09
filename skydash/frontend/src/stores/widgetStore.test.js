@@ -88,6 +88,9 @@ describe('widgetStore', () => {
     ['widgets not an array', JSON.stringify({ version: 1, widgets: { a: 1 } })],
     ['malformed widget', JSON.stringify({ version: 1, widgets: [{ id: 'x' }] })],
     ['null payload', 'null'],
+    ['duplicate ids', JSON.stringify({ version: 1, widgets: [
+      { id: 'd', type: 'clock', x: 1, y: 1, w: 2, h: 2, config: {} }, { id: 'd', type: 'feed', x: 3, y: 1, w: 2, h: 2, config: {} }] })],
+    ['non-object config', JSON.stringify({ version: 1, widgets: [{ id: 'c', type: 'clock', x: 1, y: 1, w: 2, h: 2, config: 'bad' }] })],
   ])('falls back to defaults for %s', async (_n, raw) => {
     localStorage.setItem(KEY, raw);
     const store = await load();
