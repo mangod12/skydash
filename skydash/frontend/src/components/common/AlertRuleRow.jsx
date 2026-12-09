@@ -96,6 +96,7 @@ export default function AlertRuleRow({ rule, onToggle, onUpdate, onRemove }) {
             {editing ? (
               <input
                 type="number"
+                aria-label={`${rule.name} ${field.label}`}
                 defaultValue={rule.config[field.key]}
                 onBlur={(e) => { handleValueChange(e); setEditing(false); }}
                 onKeyDown={(e) => e.key === 'Enter' && e.target.blur()}

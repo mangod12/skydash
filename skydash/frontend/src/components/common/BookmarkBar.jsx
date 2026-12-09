@@ -64,6 +64,7 @@ export default function BookmarkBar({ type, onApply }) {
           <input
             key={bk.id}
             ref={renameRef}
+            aria-label="Rename bookmark"
             value={renameVal}
             onChange={(e) => setRenameVal(e.target.value)}
             onBlur={commitRename}
@@ -91,6 +92,7 @@ export default function BookmarkBar({ type, onApply }) {
             onChange={(e) => setSaveName(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') handleSave(); if (e.key === 'Escape') setSaving(false); }}
             placeholder="Bookmark name..."
+            aria-label="Bookmark name"
             className="bg-white/[0.04] border border-white/[0.08] rounded-full px-2.5 py-1 text-[10px] text-zinc-300 placeholder:text-zinc-700 outline-none focus:border-indigo-500/30 w-32"
           />
           <button onClick={handleSave} className={clsx(CHIP_BASE, ACTIVE_CHIP, 'px-2')}>SAVE</button>

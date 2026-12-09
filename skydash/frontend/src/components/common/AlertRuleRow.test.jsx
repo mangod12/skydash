@@ -47,6 +47,7 @@ describe('AlertRuleRow', () => {
     const h = setup();
     fireEvent.click(screen.getByText('20%'));
     const input = screen.getByDisplayValue('20');
+    expect(input.getAttribute('aria-label')).toBe('Low battery THRESHOLD %');
     fireEvent.change(input, { target: { value: '35' } });
     fireEvent.blur(input);
     expect(h.onUpdate).toHaveBeenCalledWith('custom-1', { config: { threshold: 35 } });

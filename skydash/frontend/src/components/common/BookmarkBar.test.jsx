@@ -38,6 +38,7 @@ describe('BookmarkBar', () => {
     render(<BookmarkBar onApply={onApply} />);
     fireEvent.click(screen.getByText('SAVE CURRENT'));
     const input = screen.getByPlaceholderText('Bookmark name...');
+    expect(input.getAttribute('aria-label')).toBe('Bookmark name');
     fireEvent.change(input, { target: { value: '   ' } });
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(onApply).not.toHaveBeenCalled();
@@ -66,6 +67,7 @@ describe('BookmarkBar', () => {
     fireEvent.contextMenu(screen.getByText('ALPHA'), { clientX: 5, clientY: 5 });
     fireEvent.click(screen.getByText('RENAME'));
     const input = screen.getByDisplayValue('Alpha');
+    expect(input.getAttribute('aria-label')).toBe('Rename bookmark');
     fireEvent.change(input, { target: { value: ' ' } });
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(useBookmarkStore.getState().bookmarks[0].name).toBe('Alpha');
