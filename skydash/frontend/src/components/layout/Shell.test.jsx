@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, cleanup, act } from '@testing-library/react';
+import { render, screen, cleanup, act, fireEvent } from '@testing-library/react';
 
 const h = vi.hoisted(() => ({ toast: vi.fn(), keyboard: null, boot: null, runtime: { BACKEND_CONFIGURED: false } }));
 
@@ -61,6 +61,14 @@ describe('Shell', () => {
     expect(screen.getByTestId('sidebar')).toBeTruthy();
     expect(screen.getByTestId('statusbar')).toBeTruthy();
     expect(screen.queryByTestId('bottomnav')).toBeNull();
+  });
+
+  it('offers a skip link that moves focus to the main content', () => {
+    render(<Shell><p>page</p></Shell>);
+    const main = screen.getByRole('main');
+    expect(main.id).toBe('main-content');
+    fireEvent.click(screen.getByText('Skip to main content'));
+    expect(document.activeElement).toBe(main);
   });
 
   it('uses mobile chrome on a narrow screen', () => {

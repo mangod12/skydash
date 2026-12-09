@@ -90,6 +90,11 @@ export default function Shell({ children }) {
       <BootSequence onComplete={handleBootComplete} />
 
       <div className="h-screen w-screen flex flex-col bg-[var(--surface-0)] text-zinc-100 overflow-hidden">
+        {/* Button, not a #hash link, so the skip never touches the app's own URL state. */}
+        <button type="button" onClick={() => document.getElementById('main-content')?.focus()}
+          className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-[100] focus:rounded focus:bg-indigo-600 focus:px-3 focus:py-1.5 focus:text-xs focus:text-white">
+          Skip to main content
+        </button>
         <ThreatBar />
         <div className="flex flex-1 min-h-0">
         {!isMobile && <Sidebar />}
@@ -101,7 +106,7 @@ export default function Shell({ children }) {
           <ConnectionLost />
           <ToastContainer recordedReview={recordedReview} />
 
-          <main className={`flex-1 min-h-0 overflow-hidden ${isMobile ? 'pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))]' : ''}`}>
+          <main id="main-content" tabIndex={-1} className={`outline-none flex-1 min-h-0 overflow-hidden ${isMobile ? 'pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))]' : ''}`}>
             {children}
           </main>
 
