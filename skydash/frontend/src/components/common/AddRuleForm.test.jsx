@@ -61,4 +61,11 @@ describe('AddRuleForm', () => {
     expect(screen.getByText('ADD RULE')).toBeTruthy();
     expect(onAdd).not.toHaveBeenCalled();
   });
+
+  it('labels every control for assistive tech', () => {
+    openForm();
+    for (const label of ['Rule name', 'Rule type', 'Rule severity', 'Close new rule form']) {
+      expect(screen.getByLabelText(label)).toBeTruthy();
+    }
+  });
 });

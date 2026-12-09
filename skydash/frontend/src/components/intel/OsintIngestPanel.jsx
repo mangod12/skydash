@@ -131,6 +131,7 @@ export default function OsintIngestPanel() {
               onChange={(event) => { setQuery(event.target.value); setPreview([]); setMetadata(null); setError(null); }}
               className="mt-1 w-full bg-transparent text-[10px] font-mono text-zinc-300 outline-none placeholder:text-zinc-700"
               placeholder="webcam, scada, rtsp..."
+              aria-label="Shodan search query"
             />
           )}
         </div>
