@@ -14,4 +14,11 @@ describe('recorded review notification provenance', () => {
     vi.useFakeTimers(); const { rerender } = render(<ToastContainer recordedReview />); act(() => toast('New fleet warning', 'warning', 1000)); expect(screen.getByText('New fleet warning')).toBeTruthy(); expect(screen.getByText('BACKGROUND APP, NOT RECORDED CSV')).toBeTruthy();
     act(() => vi.advanceTimersByTime(1001)); expect(screen.queryByText('New fleet warning')).toBeNull(); rerender(<ToastContainer />); expect(screen.queryByText('New fleet warning')).toBeNull();
   });
+  it('announces errors and warnings as alerts and other toasts as status', () => {
+    render(<ToastContainer />);
+    act(() => { toast('Disk full', 'error', 0); toast('Low battery', 'warning', 0); toast('Saved', 'success', 0); toast('FYI', 'info', 0); });
+    expect(screen.getAllByRole('alert').map((n) => n.textContent)).toEqual(expect.arrayContaining([expect.stringContaining('Disk full'), expect.stringContaining('Low battery')]));
+    expect(screen.getAllByRole('alert')).toHaveLength(2);
+    expect(screen.getAllByRole('status')).toHaveLength(2);
+  });
 });
