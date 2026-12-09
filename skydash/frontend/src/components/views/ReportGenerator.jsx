@@ -1,5 +1,5 @@
 import { fmtNum } from '../../utils/fmtNum';
-import { useMemo, useCallback } from 'react';
+import { useMemo, useCallback, useEffect } from 'react';
 import { X, Printer, Copy, Download } from 'lucide-react';
 import { format } from 'date-fns';
 import { zuluDateTime, zuluHMS, zuluIso } from '../../utils/zulu';
@@ -147,6 +147,13 @@ ${fleetSection}
     URL.revokeObjectURL(a.href);
     audit('export', 'export', 'Downloaded HTML report');
   }, [now, title, status, created, entities, tc, relationships, events, notes, fleet, high]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
 
   if (!open) return null;
 

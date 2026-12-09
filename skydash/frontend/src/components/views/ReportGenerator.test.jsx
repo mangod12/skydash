@@ -119,4 +119,16 @@ describe('ReportGenerator', () => {
     fireEvent.click(screen.getByLabelText('Close report'));
     expect(onClose).toHaveBeenCalled();
   });
+
+  it('closes on Escape only while open', () => {
+    const onClose = vi.fn();
+    const { rerender } = render(<ReportGenerator open={false} onClose={onClose} />);
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(onClose).not.toHaveBeenCalled();
+    rerender(<ReportGenerator open onClose={onClose} />);
+    fireEvent.keyDown(window, { key: 'a' });
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
 });
