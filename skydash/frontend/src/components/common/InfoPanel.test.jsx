@@ -56,4 +56,16 @@ describe('InfoPanel', () => {
     fireEvent.click(container.querySelector('.bg-black\\/60'));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it('closes on Escape only while open', () => {
+    const onClose = vi.fn();
+    const { rerender } = render(<InfoPanel open={false} onClose={onClose} />);
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(onClose).not.toHaveBeenCalled();
+    rerender(<InfoPanel open onClose={onClose} />);
+    fireEvent.keyDown(window, { key: 'a' });
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
 });
