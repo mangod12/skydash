@@ -89,7 +89,7 @@ export default function BulkActionsBar({ selectedIds, onClear }) {
           >
             <input autoFocus value={tagInput} onChange={(e) => setTagInput(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && applyTag()}
-              placeholder="Tag name..." className="text-[11px] px-2 py-1 bg-white/[0.04] border border-white/[0.06] rounded text-zinc-200 placeholder:text-zinc-600 outline-none w-32" />
+              placeholder="Tag name..." aria-label="Tag name" className="text-[11px] px-2 py-1 bg-white/[0.04] border border-white/[0.06] rounded text-zinc-200 placeholder:text-zinc-600 outline-none w-32" />
             <button onClick={applyTag} className="text-[10px] px-2 py-1 rounded bg-indigo-600 text-white hover:bg-indigo-500">ADD</button>
           </motion.div>
         )}

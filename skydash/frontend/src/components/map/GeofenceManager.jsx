@@ -50,7 +50,7 @@ function GeofenceCard({ fence, onToggle, onDelete, onUpdate }) {
           <div className="flex items-center justify-between gap-2 mb-1.5">
             {editing ? (
               <div className="flex items-center gap-1 flex-1 min-w-0">
-                <input value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleSave()}
+                <input value={name} aria-label="Geofence name" onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleSave()}
                   className="flex-1 min-w-0 bg-zinc-800 border border-white/10 rounded px-1.5 py-0.5 text-[11px] text-zinc-100 outline-none focus:border-indigo-500/50" autoFocus />
                 <button onClick={handleSave} className="text-emerald-400 hover:text-emerald-300" aria-label="Save geofence name"><Check size={12} /></button>
               </div>

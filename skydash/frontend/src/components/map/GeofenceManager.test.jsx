@@ -93,6 +93,7 @@ describe('GeofenceManager', () => {
     render(<GeofenceManager />);
     fireEvent.click(screen.getAllByText('EDIT')[0]);
     const input = screen.getByDisplayValue('Gate Zone');
+    expect(input.getAttribute('aria-label')).toBe('Geofence name');
     fireEvent.change(input, { target: { value: 'North Gate' } });
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(A.updateGeofence).toHaveBeenCalledWith('g1', { name: 'North Gate' });

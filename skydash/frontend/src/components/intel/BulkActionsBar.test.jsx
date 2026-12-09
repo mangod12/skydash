@@ -44,6 +44,7 @@ describe('BulkActionsBar', () => {
     ui();
     fireEvent.click(screen.getByText('TAG'));
     const input = screen.getByPlaceholderText('Tag name...');
+    expect(input.getAttribute('aria-label')).toBe('Tag name');
     fireEvent.change(input, { target: { value: ' x ' } });
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(updateEntity).toHaveBeenCalledWith('a', { tags: ['x'] });
