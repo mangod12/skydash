@@ -131,4 +131,9 @@ describe('ReportGenerator', () => {
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it('moves focus to the close button when opened', () => {
+    render(<ReportGenerator open onClose={() => {}} />);
+    expect(document.activeElement.getAttribute('aria-label')).toBe('Close report');
+  });
 });
