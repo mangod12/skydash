@@ -30,7 +30,9 @@ function loadFromStorage() {
     if (parsed.version !== STORAGE_VERSION) return null;
     const { widgets } = parsed;
     const valid = Array.isArray(widgets) && widgets.every((w) => w && typeof w.id === 'string'
-      && typeof w.type === 'string' && [w.x, w.y, w.w, w.h].every(Number.isFinite));
+      && typeof w.type === 'string' && [w.x, w.y, w.w, w.h].every(Number.isFinite)
+      && (w.config === undefined || (w.config && typeof w.config === 'object' && !Array.isArray(w.config))))
+      && new Set(widgets.map((w) => w.id)).size === widgets.length;
     return valid ? widgets : null;
   } catch {
     return null;
