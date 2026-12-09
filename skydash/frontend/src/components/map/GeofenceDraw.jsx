@@ -4,6 +4,10 @@ import { useMapStore } from '../../stores/mapStore';
 import { toast } from '../common/Toast';
 import { COLORS } from '../../utils/designTokens';
 
+let geofenceSeq = 0;
+// Date.now alone collides when two zones are drawn within one millisecond.
+const newGeofenceId = () => `gf-${Date.now()}-${++geofenceSeq}`;
+
 export default function GeofenceDraw({ active, mode, onComplete }) {
   const [points, setPoints] = useState([]);
   const [center, setCenter] = useState(null);
@@ -26,7 +30,7 @@ export default function GeofenceDraw({ active, mode, onComplete }) {
           const radius = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 
           addGeofence({
-            id: `gf-${Date.now()}`,
+            id: newGeofenceId(),
             name: `Zone ${String.fromCharCode(65 + Math.floor(Math.random() * 26))}${Math.floor(Math.random() * 99)}`,
             type: 'circle',
             center,
@@ -51,7 +55,7 @@ export default function GeofenceDraw({ active, mode, onComplete }) {
       e.originalEvent.preventDefault();
 
       addGeofence({
-        id: `gf-${Date.now()}`,
+        id: newGeofenceId(),
         name: `Zone ${String.fromCharCode(65 + Math.floor(Math.random() * 26))}${Math.floor(Math.random() * 99)}`,
         type: 'polygon',
         points: [...points],

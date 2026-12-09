@@ -42,6 +42,17 @@ describe('GeofenceDraw', () => {
     expect(done).toHaveBeenCalledTimes(1);
   });
 
+  it('gives zones drawn in the same millisecond distinct ids', () => {
+    vi.spyOn(Date, 'now').mockReturnValue(1700000000000);
+    render(<GeofenceDraw active mode="circle" />);
+    click(0, 0); click(0, 0.01);
+    click(1, 1); click(1, 1.01);
+    const ids = useMapStore.getState().geofences.map((g) => g.id);
+    expect(ids).toHaveLength(2);
+    expect(new Set(ids).size).toBe(2);
+    vi.restoreAllMocks();
+  });
+
   it('polygon: needs 3 points before double click creates a geofence', () => {
     const done = vi.fn();
     const ev = { originalEvent: { preventDefault: vi.fn() } };
