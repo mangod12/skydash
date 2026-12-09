@@ -58,7 +58,7 @@ export default function AddRuleForm({ onAdd }) {
     <div className="border border-white/[0.08] rounded-xl p-3 space-y-3 bg-white/[0.02]">
       <div className="flex items-center justify-between">
         <span className="text-[10px] font-semibold tracking-[0.15em] text-zinc-400">NEW RULE</span>
-        <button onClick={() => setOpen(false)} className="text-zinc-500 hover:text-zinc-300">
+        <button onClick={() => setOpen(false)} aria-label="Close new rule form" className="text-zinc-500 hover:text-zinc-300">
           <X size={14} />
         </button>
       </div>
@@ -67,12 +67,14 @@ export default function AddRuleForm({ onAdd }) {
         value={name}
         onChange={(e) => setName(e.target.value)}
         placeholder="Rule name..."
+        aria-label="Rule name"
         className="w-full text-[11px] bg-white/[0.04] border border-white/[0.08] rounded-lg px-3 py-2 text-zinc-200 placeholder:text-zinc-600 outline-none focus:border-indigo-500/40"
       />
 
       <div className="flex gap-2">
         <select
           value={type}
+          aria-label="Rule type"
           onChange={(e) => setType(e.target.value)}
           className="flex-1 text-[10px] bg-zinc-900 border border-white/[0.08] rounded-lg px-2 py-1.5 text-zinc-300 outline-none"
         >
@@ -83,6 +85,7 @@ export default function AddRuleForm({ onAdd }) {
 
         <select
           value={severity}
+          aria-label="Rule severity"
           onChange={(e) => setSeverity(e.target.value)}
           className="text-[10px] bg-zinc-900 border border-white/[0.08] rounded-lg px-2 py-1.5 text-zinc-300 outline-none"
         >
