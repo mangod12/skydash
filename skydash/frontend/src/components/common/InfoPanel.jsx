@@ -71,6 +71,7 @@ export default function InfoPanel({ open, onClose }) {
             initial={{ opacity: 0, scale: 0.95, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 10 }}
+            role="dialog" aria-modal="true" aria-label="SkyDash guide"
             className="relative bg-zinc-900/95 border border-white/[0.1] rounded-2xl max-w-2xl w-full max-h-[80vh] overflow-hidden backdrop-blur-xl"
           >
             {/* Header */}

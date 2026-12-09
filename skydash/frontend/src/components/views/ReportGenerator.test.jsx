@@ -40,6 +40,13 @@ describe('ReportGenerator', () => {
     expect(container.firstChild).toBeNull();
   });
 
+  it('is exposed as a modal dialog', () => {
+    render(<ReportGenerator open onClose={() => {}} />);
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.getAttribute('aria-modal')).toBe('true');
+    expect(dialog.getAttribute('aria-label')).toBe('Mission report');
+  });
+
   it('general report covers all entities and counts high/critical', () => {
     render(<ReportGenerator open onClose={() => {}} />);
     expect(screen.getByText('General Intelligence Report')).toBeTruthy();
