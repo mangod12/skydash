@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { scopedStorageKey } from '../utils/storageScope';
 
 let nextRuleId = 0;
 
@@ -44,26 +45,64 @@ export const RULE_TYPES = [
   'geofence_breach', 'proximity', 'speed_limit',
 ];
 
+const STORAGE_KEY = 'skydash_alert_rules';
+const STORAGE_VERSION = 1;
+const SEVERITIES = ['info', 'warning', 'critical'];
+
+function isRule(rule) {
+  return Boolean(rule) && typeof rule === 'object'
+    && typeof rule.id === 'string' && rule.id
+    && typeof rule.name === 'string' && rule.name.trim()
+    && RULE_TYPES.includes(rule.type)
+    && typeof rule.enabled === 'boolean'
+    && rule.config && typeof rule.config === 'object' && !Array.isArray(rule.config)
+    && SEVERITIES.includes(rule.severity)
+    && Number.isFinite(rule.cooldownMs);
+}
+
+// Rules an operator tuned are worth keeping across a reload; the defaults stay
+// even when the saved set predates one of them.
+function loadRules() {
+  try {
+    const raw = localStorage.getItem(scopedStorageKey(STORAGE_KEY));
+    if (!raw) return DEFAULT_RULES;
+    const parsed = JSON.parse(raw);
+    if (!parsed || parsed.version !== STORAGE_VERSION || !Array.isArray(parsed.rules)) return DEFAULT_RULES;
+    const saved = parsed.rules.filter(isRule).map((rule) => ({ ...rule, lastTriggered: 0 }));
+    const seen = new Set(saved.map((rule) => rule.id));
+    const missingDefaults = DEFAULT_RULES.filter((rule) => !seen.has(rule.id));
+    return [...saved, ...missingDefaults];
+  } catch {
+    return DEFAULT_RULES;
+  }
+}
+
+function persistRules(rules) {
+  try {
+    localStorage.setItem(scopedStorageKey(STORAGE_KEY), JSON.stringify({ version: STORAGE_VERSION, rules }));
+  } catch { /* storage blocked or over quota — rules still apply for this session */ }
+}
+
 export const isDefaultRule = (id) => DEFAULT_RULE_IDS.has(id);
 
+function save(set, rules) {
+  set({ rules });
+  persistRules(rules);
+}
+
 export const useAlertRulesStore = create((set, get) => ({
-  rules: DEFAULT_RULES,
+  rules: loadRules(),
 
-  addRule: (rule) => set((s) => ({
-    rules: [...s.rules, { ...rule, id: `rule-${Date.now()}-${++nextRuleId}`, lastTriggered: 0 }],
-  })),
+  addRule: (rule) => save(set, [...get().rules, { ...rule, id: `rule-${Date.now()}-${++nextRuleId}`, lastTriggered: 0 }]),
 
-  removeRule: (id) => set((s) => ({
-    rules: s.rules.filter((r) => r?.id !== id),
-  })),
+  removeRule: (id) => save(set, get().rules.filter((r) => r?.id !== id)),
 
-  updateRule: (id, patch) => set((s) => ({
-    rules: s.rules.map((r) => (r?.id === id ? { ...r, ...patch, id: r.id } : r)),
-  })),
+  updateRule: (id, patch) => save(set, get().rules.map((r) => (r?.id === id ? { ...r, ...patch, id: r.id } : r))),
 
-  toggleRule: (id) => set((s) => ({
-    rules: s.rules.map((r) => (r?.id === id ? { ...r, enabled: !r.enabled } : r)),
-  })),
+  toggleRule: (id) => save(set, get().rules.map((r) => (r?.id === id ? { ...r, enabled: !r.enabled } : r))),
+
+  // Re-read for the account that just signed in.
+  reload: () => set({ rules: loadRules() }),
 
   setLastTriggered: (id, time) => set((s) => ({
     rules: s.rules.map((r) => (r?.id === id ? { ...r, lastTriggered: time } : r)),
