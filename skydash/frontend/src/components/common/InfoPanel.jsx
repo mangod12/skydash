@@ -1,5 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 import { X, Keyboard, Map, Radio, Brain, BarChart3, Settings, Crosshair } from 'lucide-react';
 
 const SECTIONS = [
@@ -58,6 +59,9 @@ const SECTIONS = [
 ];
 
 export default function InfoPanel({ open, onClose }) {
+  const panelRef = useRef(null);
+  useDialogFocus(open, panelRef);
+
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };
@@ -76,6 +80,7 @@ export default function InfoPanel({ open, onClose }) {
         >
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
           <motion.div
+            ref={panelRef}
             initial={{ opacity: 0, scale: 0.95, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 10 }}

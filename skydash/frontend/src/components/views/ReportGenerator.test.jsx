@@ -136,4 +136,24 @@ describe('ReportGenerator', () => {
     render(<ReportGenerator open onClose={() => {}} />);
     expect(document.activeElement.getAttribute('aria-label')).toBe('Close report');
   });
+
+  it('keeps Tab inside the report and returns focus to the opener on close', () => {
+    const Harness = ({ open }) => (
+      <div>
+        <button>open report</button>
+        <ReportGenerator open={open} onClose={() => {}} missionId="m1" />
+      </div>
+    );
+    const { rerender } = render(<Harness open={false} />);
+    screen.getByText('open report').focus();
+    rerender(<Harness open />);
+    const dialog = screen.getByRole('dialog');
+    expect(document.activeElement.getAttribute('aria-label')).toBe('Close report');
+    const last = [...dialog.querySelectorAll('button')].pop();
+    last.focus();
+    expect(fireEvent.keyDown(document, { key: 'Tab' })).toBe(false);
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    rerender(<Harness open={false} />);
+    expect(document.activeElement).toBe(screen.getByText('open report'));
+  });
 });

@@ -113,4 +113,20 @@ describe('CommandPalette', () => {
     fireEvent.keyDown(screen.getByPlaceholderText('Search everything...'), { key: 'Escape' });
     expect(useUIStore.getState().commandPaletteOpen).toBe(false);
   });
+
+  it('keeps Tab inside the palette and returns focus when it closes', () => {
+    const opener = document.createElement('button');
+    opener.textContent = 'open palette';
+    document.body.appendChild(opener);
+    opener.focus();
+    const { rerender } = render(<CommandPalette />);
+    const dialog = screen.getByRole('dialog');
+    expect(fireEvent.keyDown(document, { key: 'Tab' })).toBe(false);
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    useUIStore.setState({ commandPaletteOpen: false });
+    rerender(<CommandPalette />);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(opener);
+    opener.remove();
+  });
 });

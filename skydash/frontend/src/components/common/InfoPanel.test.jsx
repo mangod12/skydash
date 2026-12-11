@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, cleanup, fireEvent } from '@testing-library/react';
+import { render, cleanup, fireEvent, screen } from '@testing-library/react';
 
-vi.mock('framer-motion', () => {
-  const strip = ({ children, className, onClick, style, role, 'aria-modal': ariaModal, 'aria-label': ariaLabel }) => (
-    <div className={className} onClick={onClick} style={style} role={role} aria-modal={ariaModal} aria-label={ariaLabel}>{children}</div>
-  );
+vi.mock('framer-motion', async () => {
+  const { forwardRef } = await import('react');
+  const strip = forwardRef(({ children, className, onClick, style, role, 'aria-modal': ariaModal, 'aria-label': ariaLabel }, ref) => (
+    <div ref={ref} className={className} onClick={onClick} style={style} role={role} aria-modal={ariaModal} aria-label={ariaLabel}>{children}</div>
+  ));
   return { motion: { div: strip }, AnimatePresence: ({ children }) => <>{children}</> };
 });
 
@@ -72,5 +73,23 @@ describe('InfoPanel', () => {
   it('moves focus to the close button when opened', () => {
     render(<InfoPanel open onClose={() => {}} />);
     expect(document.activeElement.getAttribute('aria-label')).toBe('Close guide');
+  });
+
+  it('keeps Tab inside the guide and returns focus to the opener', () => {
+    const Harness = ({ open }) => (
+      <div>
+        <button>open guide</button>
+        <InfoPanel open={open} onClose={() => {}} />
+      </div>
+    );
+    const { rerender } = render(<Harness open={false} />);
+    screen.getByText('open guide').focus();
+    rerender(<Harness open />);
+    const dialog = screen.getByRole('dialog');
+    expect(document.activeElement).toBe(screen.getByLabelText('Close guide'));
+    expect(fireEvent.keyDown(document, { key: 'Tab' })).toBe(false);
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    rerender(<Harness open={false} />);
+    expect(document.activeElement).toBe(screen.getByText('open guide'));
   });
 });

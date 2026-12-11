@@ -1,9 +1,10 @@
 import { fmtNum } from '../../utils/fmtNum';
-import { useMemo, useCallback, useEffect } from 'react';
+import { useMemo, useCallback, useEffect, useRef } from 'react';
 import { X, Printer, Copy, Download } from 'lucide-react';
 import { format } from 'date-fns';
 import { zuluDateTime, zuluHMS, zuluIso } from '../../utils/zulu';
 import { useMissionStore } from '../../stores/missionStore';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 import { useIntelStore } from '../../stores/intelStore';
 import { useTelemetryStore } from '../../stores/telemetryStore';
 import { audit } from '../../stores/auditStore';
@@ -66,6 +67,8 @@ function useReportData(missionId) {
 }
 
 export default function ReportGenerator({ open, onClose, missionId }) {
+  const panelRef = useRef(null);
+  useDialogFocus(open, panelRef);
   const { mission, entities, relationships, events, fleet } = useReportData(missionId);
   const now = useMemo(() => new Date(), []);
   const title = mission?.name || 'General Intelligence Report';
@@ -158,7 +161,7 @@ ${fleetSection}
   if (!open) return null;
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Mission report" className="fixed inset-0 z-[200] flex items-start justify-center overflow-y-auto bg-black/80 backdrop-blur-sm print:bg-white print:backdrop-blur-none">
+    <div ref={panelRef} role="dialog" aria-modal="true" aria-label="Mission report" className="fixed inset-0 z-[200] flex items-start justify-center overflow-y-auto bg-black/80 backdrop-blur-sm print:bg-white print:backdrop-blur-none">
       <style>{`@media print{.no-print{display:none!important}.print-report{background:#fff!important;color:#000!important;border:none!important;box-shadow:none!important;backdrop-filter:none!important}.print-report *{color:#000!important;border-color:#333!important}.print-report table th{background:#e5e7eb!important}}`}</style>
 
       <div className="no-print fixed top-4 right-4 z-[210] flex gap-2">
