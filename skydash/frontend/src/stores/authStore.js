@@ -37,6 +37,8 @@ export const useAuthStore = create((set, get) => ({
   user: readUser(),
   authEnabled: null,
   error: null,
+  // Why the last session ended, so the sign-in screen can say so.
+  signedOutReason: null,
 
   login: async (username, password) => {
     const generation = ++loginGeneration;
@@ -68,7 +70,7 @@ export const useAuthStore = create((set, get) => ({
             try { storage?.removeItem(key); } catch { /* browser denied storage */ }
           }
         }
-        set({ token: session.token, user: session.user, error: null });
+        set({ token: session.token, user: session.user, error: null, signedOutReason: null });
         return true;
       }
       set({ error: typeof data?.error === 'string' ? data.error : 'Login failed' });
@@ -80,7 +82,7 @@ export const useAuthStore = create((set, get) => ({
     }
   },
 
-  logout: () => {
+  logout: (reason = 'manual') => {
     ++loginGeneration;
     // Revoke server-side so a copied token stops working now, not at expiry. Best effort.
     const tok = get().token;
@@ -89,7 +91,7 @@ export const useAuthStore = create((set, get) => ({
     }
     // Clear the active session even when browser storage is blocked or broken.
     // Try both persisted keys independently so one failure cannot skip the other.
-    set({ token: null, user: null });
+    set({ token: null, user: null, signedOutReason: reason === 'manual' ? null : reason });
     for (const key of ['skydash_token', 'skydash_user']) {
       try {
         storage?.removeItem(key);

@@ -15,7 +15,7 @@ export async function apiFetch(url, options = {}) {
   if (res.status === 401) {
     // A delayed response from an earlier session must not clear a new login.
     if (useAuthStore.getState().token === requestToken) {
-      useAuthStore.getState().logout();
+      useAuthStore.getState().logout('expired');
     }
     throw new Error('Unauthorized');
   }
