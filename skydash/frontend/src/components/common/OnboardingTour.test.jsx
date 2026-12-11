@@ -94,4 +94,25 @@ describe('OnboardingTour', () => {
     fireEvent.click(screen.getByText('FINISH'));
     expect(screen.queryByRole('dialog')).toBeNull();
   });
+
+  it('keeps Tab on the tour controls and returns focus to the opener', () => {
+    addTargets(ALL);
+    const opener = document.createElement('button');
+    opener.textContent = 'replay tour';
+    document.body.appendChild(opener);
+    opener.focus();
+    render(<OnboardingTour />);
+    act(() => { vi.advanceTimersByTime(2900); });
+    act(() => { vi.advanceTimersByTime(50); });
+    const next = screen.getByText('NEXT');
+    const skip = screen.getByText('SKIP TOUR');
+    next.focus();
+    expect(fireEvent.keyDown(document, { key: 'Tab' })).toBe(false);
+    expect(document.activeElement).toBe(skip);
+    fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
+    expect(document.activeElement).toBe(next);
+    fireEvent.click(skip);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(opener);
+  });
 });
