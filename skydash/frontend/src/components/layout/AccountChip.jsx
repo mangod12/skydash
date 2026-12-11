@@ -16,7 +16,7 @@ export default function AccountChip() {
         <div className="text-[9px] font-mono tracking-[0.08em] text-zinc-500">{(user?.role || 'unknown').toUpperCase()}</div>
       </div>
       <button
-        onClick={logout}
+        onClick={() => logout()}
         title="Sign out"
         aria-label="Sign out"
         className="min-h-8 min-w-8 flex items-center justify-center rounded text-zinc-500 hover:text-zinc-200 hover:bg-white/[0.05] transition-colors"

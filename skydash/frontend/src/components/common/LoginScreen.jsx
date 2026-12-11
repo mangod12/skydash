@@ -9,6 +9,7 @@ export default function LoginScreen() {
   const [loading, setLoading] = useState(false);
   const login = useAuthStore((s) => s.login);
   const error = useAuthStore((s) => s.error);
+  const signedOutReason = useAuthStore((s) => s.signedOutReason);
 
   const handleSubmit = useCallback(async (e) => {
     e.preventDefault();
@@ -46,6 +47,14 @@ export default function LoginScreen() {
               className="w-full px-3 py-2 text-sm bg-white/[0.03] border border-white/[0.06] rounded-lg text-zinc-300 placeholder:text-zinc-700 outline-none focus:border-indigo-500/40 transition-colors font-mono"
               placeholder="Enter password" autoComplete="current-password" />
           </div>
+
+          {signedOutReason && (
+            <div role="status" className="text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-2 text-center">
+              {signedOutReason === 'expired'
+                ? 'Your session expired. Sign in again.'
+                : 'Signed out after a period without activity.'}
+            </div>
+          )}
 
           {error && (
             <div className="text-[11px] text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2 text-center">

@@ -28,7 +28,7 @@ export default function IdleGuard() {
       const idle = Date.now() - lastActivity.current;
       const state = idleState(idle, limit);
       if (state === 'expired') {
-        logout();
+        logout('idle');
         setRemaining(null);
       } else {
         setRemaining(state === 'warning' ? limit - idle : null);

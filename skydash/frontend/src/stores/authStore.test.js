@@ -3,7 +3,7 @@ import { useAuthStore } from './authStore';
 
 describe('authStore', () => {
   beforeEach(() => {
-    useAuthStore.setState({ token: null, user: null, authEnabled: null, error: null });
+    useAuthStore.setState({ token: null, user: null, authEnabled: null, error: null, signedOutReason: null });
   });
 
   it('returns no auth header without a token', () => {
@@ -20,6 +20,18 @@ describe('authStore', () => {
     useAuthStore.getState().logout();
     const s = useAuthStore.getState();
     expect([s.token, s.user]).toEqual([null, null]);
+  });
+
+  it('records why the session ended so the sign-in screen can say so', () => {
+    useAuthStore.setState({ token: 'abc', user: { username: 'u' } });
+    useAuthStore.getState().logout('expired');
+    expect(useAuthStore.getState().signedOutReason).toBe('expired');
+    useAuthStore.setState({ token: 'abc' });
+    useAuthStore.getState().logout('idle');
+    expect(useAuthStore.getState().signedOutReason).toBe('idle');
+    useAuthStore.setState({ token: 'abc' });
+    useAuthStore.getState().logout();
+    expect(useAuthStore.getState().signedOutReason).toBeNull();
   });
 
   describe('with a mocked backend', () => {
