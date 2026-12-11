@@ -10,6 +10,8 @@ import { lazyWithRetry } from './utils/lazyWithRetry';
 import { useUIStore } from './stores/uiStore';
 import { useAuthStore } from './stores/authStore';
 import { useIntelStore } from './stores/intelStore';
+import { useBookmarkStore } from './stores/bookmarkStore';
+import { useWidgetStore } from './stores/widgetStore';
 import { resetSessionData } from './utils/sessionReset';
 
 const TelemetryView = lazyWithRetry(() => import('./components/views/TelemetryView'));
@@ -90,6 +92,13 @@ export default function App() {
     // Signing out (or an idle timeout) must not leave the session's intel behind.
     if (wasSignedIn.current && !token) resetSessionData();
     wasSignedIn.current = Boolean(token);
+  }, [token]);
+
+  useEffect(() => {
+    // Saved views and layout are stored per account, so a sign-in re-reads them.
+    if (!token) return;
+    useBookmarkStore.getState().reload();
+    useWidgetStore.getState().reload();
   }, [token]);
 
   useEffect(() => { checkAuth(); }, [checkAuth]);

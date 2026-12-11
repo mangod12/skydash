@@ -1,6 +1,8 @@
 import { create } from 'zustand';
+import { scopedStorageKey } from '../utils/storageScope';
 
 const STORAGE_KEY = 'skydash_bookmarks';
+const storageKey = () => scopedStorageKey(STORAGE_KEY);
 const STORAGE_VERSION = 2;
 
 const DEFAULT_BOOKMARKS = [
@@ -29,7 +31,7 @@ const DEFAULT_BOOKMARKS = [
 
 const loadBookmarks = () => {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(storageKey());
     if (!raw) return DEFAULT_BOOKMARKS;
     const saved = JSON.parse(raw);
     // Version check — discard stale data on schema change
@@ -53,7 +55,7 @@ const loadBookmarks = () => {
 
 const persist = (bookmarks) => {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: STORAGE_VERSION, bookmarks }));
+    localStorage.setItem(storageKey(), JSON.stringify({ version: STORAGE_VERSION, bookmarks }));
   } catch { /* quota exceeded — noop */ }
 };
 
@@ -85,6 +87,9 @@ export const useBookmarkStore = create((set, get) => ({
     set({ bookmarks: next });
     persist(next);
   },
+
+  // Re-read for the account that just signed in.
+  reload: () => set({ bookmarks: loadBookmarks(), activeBookmarkId: null }),
 
   setActive: (id) => set({ activeBookmarkId: id }),
   clearActive: () => set({ activeBookmarkId: null }),

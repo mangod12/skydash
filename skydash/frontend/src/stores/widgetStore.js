@@ -1,6 +1,8 @@
 import { create } from 'zustand';
+import { scopedStorageKey } from '../utils/storageScope';
 
 const STORAGE_KEY = 'skydash_widgets';
+const storageKey = () => scopedStorageKey(STORAGE_KEY);
 const STORAGE_VERSION = 1;
 
 const WIDGET_TYPES = [
@@ -24,7 +26,7 @@ const DEFAULT_LAYOUT = [
 
 function loadFromStorage() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(storageKey());
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (parsed.version !== STORAGE_VERSION) return null;
@@ -41,7 +43,7 @@ function loadFromStorage() {
 
 function persistWidgets(widgets) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: STORAGE_VERSION, widgets }));
+    localStorage.setItem(storageKey(), JSON.stringify({ version: STORAGE_VERSION, widgets }));
   } catch { /* quota exceeded — silently ignore */ }
 }
 
@@ -51,6 +53,9 @@ export const useWidgetStore = create((set, get) => ({
   widgets: loadFromStorage() || DEFAULT_LAYOUT.map((w) => ({ ...w })),
   editMode: false,
   widgetTypes: WIDGET_TYPES,
+
+  // Re-read for the account that just signed in.
+  reload: () => set({ widgets: loadFromStorage() || DEFAULT_LAYOUT.map((w) => ({ ...w })), editMode: false }),
 
   toggleEditMode: () => set((s) => ({ editMode: !s.editMode })),
 
