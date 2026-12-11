@@ -3,6 +3,9 @@ import { clsx } from 'clsx';
 import { useTelemetryStore } from '../../stores/telemetryStore';
 import { useUIStore } from '../../stores/uiStore';
 import { useMissionStore } from '../../stores/missionStore';
+import { useIntelStore } from '../../stores/intelStore';
+import { zuluHMS } from '../../utils/zulu';
+import { AlertTriangle } from 'lucide-react';
 import StatusBadge from '../common/StatusBadge';
 import SystemHealth from '../common/SystemHealth';
 import SystemPulse from '../common/SystemPulse';
@@ -50,6 +53,9 @@ export default function StatusBar() {
   const [now, setNow] = useState(() => Date.now());
   const isMobile = useUIStore((s) => s.isMobile);
   const activeMission = useMissionStore((s) => s.getActiveMission());
+  const syncError = useIntelStore((s) => s.syncError);
+  const lastSyncedAt = useIntelStore((s) => s.lastSyncedAt);
+  const fetchIntel = useIntelStore((s) => s.fetchIntel);
   const [healthOpen, setHealthOpen] = useState(false);
   const [elapsed, setElapsed] = useState('00:00:00');
   const popoverRef = useRef(null);
@@ -87,6 +93,23 @@ export default function StatusBar() {
     document.addEventListener('mousedown', onClickOutside);
     return () => document.removeEventListener('mousedown', onClickOutside);
   }, [healthOpen]);
+
+  // With no backend there is nothing to sync, so the demo shows no sync state.
+  const intelSync = staticMode ? null : syncError ? (
+    <button
+      onClick={() => fetchIntel()}
+      title={syncError}
+      aria-label={`Intel sync failed: ${syncError}. Retry sync.`}
+      className="flex items-center gap-1 text-amber-500 hover:text-amber-400 transition-colors"
+    >
+      <AlertTriangle size={10} />
+      <span className="text-[9px] font-bold tracking-wider">INTEL STALE</span>
+    </button>
+  ) : lastSyncedAt ? (
+    <span className="text-zinc-600" title={`Intel last synced ${zuluHMS(lastSyncedAt)}Z`}>
+      INTEL {zuluHMS(lastSyncedAt)}Z
+    </span>
+  ) : null;
 
   const connectionArea = (
     <button
@@ -128,6 +151,7 @@ export default function StatusBar() {
     return (
       <footer className="h-7 flex items-center justify-center px-4 border-t border-white/[0.06] bg-[var(--surface-0)] text-[10px] font-mono shrink-0 z-20 relative">
         {connectionArea}
+        {intelSync}
         {popover}
       </footer>
     );
@@ -166,6 +190,7 @@ export default function StatusBar() {
 
       {/* System pulse + WS Freshness */}
       <div className="flex items-center gap-3 text-zinc-600">
+        {intelSync}
         {staticMode ? (
           <>
             <span className="text-cyan-500 text-[9px] font-bold tracking-wider">STATIC DEMO</span>

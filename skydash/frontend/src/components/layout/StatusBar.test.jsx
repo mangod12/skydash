@@ -16,11 +16,13 @@ import StatusBar from './StatusBar';
 import { useTelemetryStore } from '../../stores/telemetryStore';
 import { useUIStore } from '../../stores/uiStore';
 import { useMissionStore } from '../../stores/missionStore';
+import { useIntelStore } from '../../stores/intelStore';
 
 const set = (t = {}, ui = {}, m = {}) => {
   useTelemetryStore.setState({ data: null, isConnected: false, latency: 0, lastUpdate: null, hasEverConnected: false, ...t });
   useUIStore.setState({ isMobile: false, ...ui });
   useMissionStore.setState({ missions: [], activeMissionId: null, ...m });
+  useIntelStore.setState({ syncError: null, lastSyncedAt: null });
 };
 
 beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date('2026-03-01T10:00:00Z')); cfg.v = true; set(); });
@@ -95,5 +97,25 @@ describe('StatusBar', () => {
     render(<StatusBar />);
     expect(screen.queryByText('NO ACTIVE MISSION')).toBeNull();
     expect(screen.getByTestId('badge')).toBeTruthy();
+  });
+
+  it('shows when intel last synced and offers a retry after a failure', () => {
+    useIntelStore.setState({ lastSyncedAt: Date.parse('2026-03-01T09:58:07Z') });
+    const { rerender } = render(<StatusBar />);
+    expect(screen.getByText('INTEL 09:58:07Z')).toBeTruthy();
+    const retry = vi.fn();
+    useIntelStore.setState({ syncError: 'Intel API unavailable', lastSyncedAt: Date.parse('2026-03-01T09:58:07Z'), fetchIntel: retry });
+    rerender(<StatusBar />);
+    expect(screen.queryByText(/INTEL 09:58:07Z/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Intel sync failed: Intel API unavailable\. Retry sync\./ }));
+    expect(retry).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the sync state out of the backend-less demo', () => {
+    cfg.v = false;
+    useIntelStore.setState({ syncError: 'Intel API unavailable', lastSyncedAt: Date.now() });
+    render(<StatusBar />);
+    expect(screen.queryByText('INTEL STALE')).toBeNull();
+    expect(screen.queryByText(/^INTEL /)).toBeNull();
   });
 });
