@@ -1,4 +1,4 @@
-import { Suspense, useEffect } from 'react';
+import { Suspense, useEffect, useRef } from 'react';
 import Shell from './components/layout/Shell';
 import DashboardView from './components/views/DashboardView';
 import FullMapView from './components/views/FullMapView';
@@ -10,6 +10,7 @@ import { lazyWithRetry } from './utils/lazyWithRetry';
 import { useUIStore } from './stores/uiStore';
 import { useAuthStore } from './stores/authStore';
 import { useIntelStore } from './stores/intelStore';
+import { resetSessionData } from './utils/sessionReset';
 
 const TelemetryView = lazyWithRetry(() => import('./components/views/TelemetryView'));
 const AnalyticsView = lazyWithRetry(() => import('./components/views/AnalyticsView'));
@@ -83,6 +84,13 @@ export default function App() {
   const authEnabled = useAuthStore((s) => s.authEnabled);
   const checkAuth = useAuthStore((s) => s.checkAuth);
   const fetchIntel = useIntelStore((s) => s.fetchIntel);
+  const wasSignedIn = useRef(Boolean(token));
+
+  useEffect(() => {
+    // Signing out (or an idle timeout) must not leave the session's intel behind.
+    if (wasSignedIn.current && !token) resetSessionData();
+    wasSignedIn.current = Boolean(token);
+  }, [token]);
 
   useEffect(() => { checkAuth(); }, [checkAuth]);
   useEffect(() => {

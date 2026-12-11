@@ -5,12 +5,14 @@ import { render, cleanup, screen, waitFor } from '@testing-library/react';
 const h = vi.hoisted(() => ({
   ui: { activeView: 'dashboard' },
   boom: false,
+  reset: vi.fn(),
   auth: { token: null, authEnabled: false, checkAuth: vi.fn() },
   intel: { fetchIntel: vi.fn() },
 }));
 vi.mock('./stores/uiStore', () => ({ useUIStore: (sel) => sel(h.ui) }));
 vi.mock('./stores/authStore', () => ({ useAuthStore: (sel) => sel(h.auth) }));
 vi.mock('./stores/intelStore', () => ({ useIntelStore: (sel) => sel(h.intel) }));
+vi.mock('./utils/sessionReset', () => ({ resetSessionData: () => h.reset() }));
 vi.mock('./components/layout/Shell', () => ({ default: ({ children }) => <div data-testid="shell">{children}</div> }));
 vi.mock('./components/common/LoginScreen', () => ({ default: () => <div data-testid="login" /> }));
 vi.mock('./components/common/IdleGuard', () => ({ default: () => <div data-testid="idle" /> }));
@@ -33,6 +35,7 @@ import App from './App';
 beforeEach(() => {
   h.ui.activeView = 'dashboard';
   h.boom = false;
+  h.reset.mockReset();
   h.auth.token = null;
   h.auth.authEnabled = false;
   h.auth.checkAuth.mockReset();
@@ -94,5 +97,17 @@ describe('App', () => {
     expect(await screen.findByTestId('v-dashboard')).toBeTruthy();
     expect(screen.queryByRole('alert')).toBeNull();
     console.error.mockRestore();
+  });
+
+  it('clears the session data when the user signs out', () => {
+    h.auth.authEnabled = true;
+    h.auth.token = 'tok';
+    const { rerender } = render(<App />);
+    expect(h.reset).not.toHaveBeenCalled();
+    h.auth.token = null;
+    rerender(<App />);
+    expect(h.reset).toHaveBeenCalledTimes(1);
+    rerender(<App />);
+    expect(h.reset).toHaveBeenCalledTimes(1);
   });
 });
