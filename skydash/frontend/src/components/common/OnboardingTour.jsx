@@ -1,6 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 
 const TOUR_KEY = 'skydash_tour_completed';
 
@@ -84,6 +85,8 @@ export default function OnboardingTour() {
   const [active, setActive] = useState(false);
   const [step, setStep] = useState(0);
   const [rect, setRect] = useState(null);
+  const controlsRef = useRef(null);
+  useDialogFocus(active, controlsRef);
 
   const finish = useCallback(() => {
     localStorage.setItem(TOUR_KEY, 'true');
@@ -189,7 +192,7 @@ export default function OnboardingTour() {
               {current.desc}
             </p>
 
-            <div className="flex items-center justify-between">
+            <div ref={controlsRef} className="flex items-center justify-between">
               <button
                 onClick={finish}
                 className="text-[10px] text-zinc-600 hover:text-zinc-400 transition-colors"
