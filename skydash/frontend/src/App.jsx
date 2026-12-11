@@ -1,19 +1,21 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 import Shell from './components/layout/Shell';
 import DashboardView from './components/views/DashboardView';
 import FullMapView from './components/views/FullMapView';
 import IntelView from './components/views/IntelView';
 import LoginScreen from './components/common/LoginScreen';
 import IdleGuard from './components/common/IdleGuard';
+import { ViewBoundary } from './components/common/ErrorBoundary';
+import { lazyWithRetry } from './utils/lazyWithRetry';
 import { useUIStore } from './stores/uiStore';
 import { useAuthStore } from './stores/authStore';
 import { useIntelStore } from './stores/intelStore';
 
-const TelemetryView = lazy(() => import('./components/views/TelemetryView'));
-const AnalyticsView = lazy(() => import('./components/views/AnalyticsView'));
-const MissionView = lazy(() => import('./components/views/MissionView'));
-const ScenarioLabView = lazy(() => import('./components/views/ScenarioLabView'));
-const SettingsView = lazy(() => import('./components/views/SettingsView'));
+const TelemetryView = lazyWithRetry(() => import('./components/views/TelemetryView'));
+const AnalyticsView = lazyWithRetry(() => import('./components/views/AnalyticsView'));
+const MissionView = lazyWithRetry(() => import('./components/views/MissionView'));
+const ScenarioLabView = lazyWithRetry(() => import('./components/views/ScenarioLabView'));
+const SettingsView = lazyWithRetry(() => import('./components/views/SettingsView'));
 
 function ViewLoader() {
   return (
@@ -26,28 +28,52 @@ function ViewLoader() {
   );
 }
 
+// intel, entities and timeline share one view, so they share one boundary key
+// and switching between them keeps its state.
+function viewGroup(activeView) {
+  switch (activeView) {
+    case 'intel':
+    case 'entities':
+    case 'timeline':
+      return 'intel';
+    case 'map':
+    case 'telemetry':
+    case 'analytics':
+    case 'missions':
+    case 'scenario':
+    case 'settings':
+      return activeView;
+    default:
+      return 'dashboard';
+  }
+}
+
+function renderView(activeView) {
+  switch (activeView) {
+    case 'map': return <FullMapView />;
+    case 'telemetry': return <TelemetryView />;
+    case 'intel':
+    case 'entities':
+    case 'timeline':
+      return <IntelView />;
+    case 'analytics': return <AnalyticsView />;
+    case 'missions': return <MissionView />;
+    case 'scenario': return <ScenarioLabView />;
+    case 'settings': return <SettingsView />;
+    case 'dashboard':
+    default:
+      return <DashboardView />;
+  }
+}
+
 function ViewRouter() {
   const activeView = useUIStore((s) => s.activeView);
 
   return (
     <Suspense fallback={<ViewLoader />}>
-      {(() => {
-        switch (activeView) {
-          case 'map': return <FullMapView />;
-          case 'telemetry': return <TelemetryView />;
-          case 'intel':
-          case 'entities':
-          case 'timeline':
-            return <IntelView />;
-          case 'analytics': return <AnalyticsView />;
-          case 'missions': return <MissionView />;
-          case 'scenario': return <ScenarioLabView />;
-          case 'settings': return <SettingsView />;
-          case 'dashboard':
-          default:
-            return <DashboardView />;
-        }
-      })()}
+      <ViewBoundary key={viewGroup(activeView)} name={activeView}>
+        {renderView(activeView)}
+      </ViewBoundary>
     </Suspense>
   );
 }
