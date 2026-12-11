@@ -10,6 +10,7 @@ const h = vi.hoisted(() => ({
   widgets: { reload: vi.fn() },
   audit: { reload: vi.fn() },
   alertRules: { reload: vi.fn() },
+  notifications: { reload: vi.fn() },
   auth: { token: null, authEnabled: false, checkAuth: vi.fn() },
   intel: { fetchIntel: vi.fn() },
 }));
@@ -21,6 +22,7 @@ vi.mock('./stores/bookmarkStore', () => ({ useBookmarkStore: { getState: () => h
 vi.mock('./stores/widgetStore', () => ({ useWidgetStore: { getState: () => h.widgets } }));
 vi.mock('./stores/auditStore', () => ({ useAuditStore: { getState: () => h.audit } }));
 vi.mock('./stores/alertRulesStore', () => ({ useAlertRulesStore: { getState: () => h.alertRules } }));
+vi.mock('./stores/notificationStore', () => ({ default: { getState: () => h.notifications } }));
 vi.mock('./components/layout/Shell', () => ({ default: ({ children }) => <div data-testid="shell">{children}</div> }));
 vi.mock('./components/common/LoginScreen', () => ({ default: () => <div data-testid="login" /> }));
 vi.mock('./components/common/IdleGuard', () => ({ default: () => <div data-testid="idle" /> }));
@@ -48,6 +50,7 @@ beforeEach(() => {
   h.widgets.reload.mockReset();
   h.audit.reload.mockReset();
   h.alertRules.reload.mockReset();
+  h.notifications.reload.mockReset();
   h.auth.token = null;
   h.auth.authEnabled = false;
   h.auth.checkAuth.mockReset();
@@ -135,5 +138,6 @@ describe('App', () => {
     expect(h.widgets.reload).toHaveBeenCalledTimes(1);
     expect(h.audit.reload).toHaveBeenCalledTimes(1);
     expect(h.alertRules.reload).toHaveBeenCalledTimes(1);
+    expect(h.notifications.reload).toHaveBeenCalledTimes(1);
   });
 });

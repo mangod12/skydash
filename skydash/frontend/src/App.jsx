@@ -14,6 +14,7 @@ import { useBookmarkStore } from './stores/bookmarkStore';
 import { useWidgetStore } from './stores/widgetStore';
 import { useAuditStore } from './stores/auditStore';
 import { useAlertRulesStore } from './stores/alertRulesStore';
+import useNotificationStore from './stores/notificationStore';
 import { resetSessionData } from './utils/sessionReset';
 
 const TelemetryView = lazyWithRetry(() => import('./components/views/TelemetryView'));
@@ -103,6 +104,7 @@ export default function App() {
     useWidgetStore.getState().reload();
     useAuditStore.getState().reload();
     useAlertRulesStore.getState().reload();
+    useNotificationStore.getState().reload();
   }, [token]);
 
   useEffect(() => { checkAuth(); }, [checkAuth]);
