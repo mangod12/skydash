@@ -86,4 +86,15 @@ describe('AnnotationHandler', () => {
     expect(setMode).toHaveBeenCalledWith(null);
     expect(screen.queryByTestId('marker')).toBeNull();
   });
+
+  it('keeps Tab inside the label dialog while it is open', () => {
+    setup('text');
+    render(<AnnotationHandler />);
+    click(5, 6);
+    const input = screen.getByRole('textbox', { name: 'Annotation label' });
+    expect(document.activeElement).toBe(input);
+    screen.getByText('PLACE').focus();
+    expect(fireEvent.keyDown(document, { key: 'Tab' })).toBe(false);
+    expect(document.activeElement).toBe(input);
+  });
 });

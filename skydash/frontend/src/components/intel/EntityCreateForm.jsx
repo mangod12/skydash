@@ -1,7 +1,8 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Plus, Trash2 } from 'lucide-react';
 import { useIntelStore } from '../../stores/intelStore';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 import { toast } from '../common/Toast';
 import { apiFetch } from '../../utils/api';
 import { API_BASE } from '../../utils/runtimeConfig';
@@ -17,6 +18,8 @@ const inputCls = 'w-full px-3 py-1.5 text-[11px] bg-white/[0.03] border border-w
 const INITIAL = { name: '', type: 'vehicle', threatLevel: 'none', confidence: 75, lat: '', lng: '', source: 'Manual Entry', tags: [], props: [] };
 
 export default function EntityCreateForm({ open, onClose }) {
+  const containerRef = useRef(null);
+  useDialogFocus(open, containerRef);
   const [form, setForm] = useState(INITIAL);
   const [tagInput, setTagInput] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -77,7 +80,7 @@ export default function EntityCreateForm({ open, onClose }) {
   return (
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center pt-[10vh]">
+        <div ref={containerRef} className="fixed inset-0 z-50 flex items-start justify-center pt-[10vh]">
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={close} />
           <motion.form onSubmit={handleSubmit} role="dialog" aria-modal="true" aria-label="Create entity"
