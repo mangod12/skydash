@@ -70,4 +70,17 @@ describe('alertRulesStore', () => {
     expect(store.getState().rules.find((r) => r.id === added.id)).toBeUndefined();
     expect(store.getState().rules).toHaveLength(6);
   });
+
+  it('resets a tuned default rule to the shipped values and leaves custom rules alone', async () => {
+    const { useAlertRulesStore, defaultRuleFor, isRuleModified } = await import('./alertRulesStore');
+    useAlertRulesStore.setState({ rules: [
+      { ...defaultRuleFor('bat-30'), enabled: false, severity: 'critical', config: { threshold: 5 } },
+      { id: 'custom-1', name: 'Custom', type: 'battery_low', enabled: true, config: { threshold: 9 }, severity: 'info', cooldownMs: 1000 },
+    ] });
+    expect(isRuleModified(useAlertRulesStore.getState().rules[0])).toBe(true);
+    useAlertRulesStore.getState().resetRule('bat-30');
+    expect(useAlertRulesStore.getState().rules[0]).toMatchObject({ enabled: true, severity: 'warning', config: { threshold: 30 }, cooldownMs: 60000 });
+    expect(isRuleModified(useAlertRulesStore.getState().rules[0])).toBe(false);
+    expect(useAlertRulesStore.getState().rules[1].config).toEqual({ threshold: 9 });
+  });
 });

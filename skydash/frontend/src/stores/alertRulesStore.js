@@ -85,6 +85,22 @@ function persistRules(rules) {
 
 export const isDefaultRule = (id) => DEFAULT_RULE_IDS.has(id);
 
+/** A copy of the shipped rule, for resetting one an operator has tuned. */
+export const defaultRuleFor = (id) => {
+  const rule = DEFAULT_RULES.find((r) => r.id === id);
+  return rule ? { ...rule, config: { ...rule.config } } : null;
+};
+
+/** True when a rule no longer matches the shipped version. */
+export function isRuleModified(rule) {
+  const base = defaultRuleFor(rule?.id);
+  if (!base) return false;
+  return rule.enabled !== base.enabled
+    || rule.severity !== base.severity
+    || rule.cooldownMs !== base.cooldownMs
+    || JSON.stringify(rule.config || {}) !== JSON.stringify(base.config);
+}
+
 function save(set, rules) {
   set({ rules });
   persistRules(rules);
@@ -100,6 +116,13 @@ export const useAlertRulesStore = create((set, get) => ({
   updateRule: (id, patch) => save(set, get().rules.map((r) => (r?.id === id ? { ...r, ...patch, id: r.id } : r))),
 
   toggleRule: (id) => save(set, get().rules.map((r) => (r?.id === id ? { ...r, enabled: !r.enabled } : r))),
+
+  // Put a tuned default back the way it shipped.
+  resetRule: (id) => {
+    const base = defaultRuleFor(id);
+    if (!base) return;
+    save(set, get().rules.map((r) => (r?.id === id ? { ...base, lastTriggered: 0 } : r)));
+  },
 
   // Re-read for the account that just signed in.
   reload: () => set({ rules: loadRules() }),

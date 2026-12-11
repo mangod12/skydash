@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { clsx } from 'clsx';
-import { FlaskConical, Trash2 } from 'lucide-react';
-import { isDefaultRule } from '../../stores/alertRulesStore';
+import { FlaskConical, RotateCcw, Trash2 } from 'lucide-react';
+import { isDefaultRule, isRuleModified } from '../../stores/alertRulesStore';
 import { useTelemetryStore } from '../../stores/telemetryStore';
 import { useMapStore } from '../../stores/mapStore';
 import { useIntelStore } from '../../stores/intelStore';
@@ -51,11 +51,28 @@ function ToggleSwitch({ on, onChange }) {
   );
 }
 
-export default function AlertRuleRow({ rule, onToggle, onUpdate, onRemove }) {
+export default function AlertRuleRow({ rule, onToggle, onUpdate, onRemove, onReset }) {
   const [editing, setEditing] = useState(false);
   const [preview, setPreview] = useState(null);
+  const [confirmRemove, setConfirmRemove] = useState(false);
+  const confirmTimer = useRef(null);
   const field = CONFIG_FIELDS[rule.type];
   const canDelete = !isDefaultRule(rule.id);
+  const canReset = isDefaultRule(rule.id) && isRuleModified(rule);
+
+  useEffect(() => () => clearTimeout(confirmTimer.current), []);
+
+  const handleRemove = () => {
+    if (!confirmRemove) {
+      setConfirmRemove(true);
+      clearTimeout(confirmTimer.current);
+      confirmTimer.current = setTimeout(() => setConfirmRemove(false), 3000);
+      return;
+    }
+    clearTimeout(confirmTimer.current);
+    setConfirmRemove(false);
+    onRemove(rule.id);
+  };
 
   const handleValueChange = (e) => {
     const val = Number(e.target.value);
@@ -127,12 +144,25 @@ export default function AlertRuleRow({ rule, onToggle, onUpdate, onRemove }) {
 
       <ToggleSwitch on={rule.enabled} onChange={() => onToggle(rule.id)} />
 
+      {canReset && (
+        <button
+          type="button"
+          onClick={() => onReset(rule.id)}
+          aria-label={`Reset alert rule ${rule.name} to defaults`}
+          title="Restore the shipped threshold and severity"
+          className="inline-flex h-7 w-7 shrink-0 items-center justify-center text-zinc-600 hover:text-indigo-400 transition-colors"
+        >
+          <RotateCcw size={13} />
+        </button>
+      )}
+
       {canDelete && (
         <button
-          onClick={() => onRemove(rule.id)}
-          aria-label={`Remove alert rule ${rule.name}`}
-          title={`Remove alert rule ${rule.name}`}
-          className="text-zinc-600 hover:text-red-400 transition-colors"
+          type="button"
+          onClick={handleRemove}
+          aria-label={confirmRemove ? `Confirm remove alert rule ${rule.name}` : `Remove alert rule ${rule.name}`}
+          title={confirmRemove ? 'Click again to remove this rule' : `Remove alert rule ${rule.name}`}
+          className={clsx('transition-colors', confirmRemove ? 'text-red-400' : 'text-zinc-600 hover:text-red-400')}
         >
           <Trash2 size={14} />
         </button>

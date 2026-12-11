@@ -30,11 +30,13 @@ describe('AlertRuleRow', () => {
     expect(screen.getByText('20%')).toBeTruthy();
   });
 
-  it('toggles and removes a custom rule', () => {
+  it('toggles a custom rule and removes it only after a confirming click', () => {
     const h = setup();
     fireEvent.click(screen.getByLabelText('Disable alert rule'));
     expect(h.onToggle).toHaveBeenCalledWith('custom-1');
     fireEvent.click(screen.getByLabelText('Remove alert rule Low battery'));
+    expect(h.onRemove).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByLabelText('Confirm remove alert rule Low battery'));
     expect(h.onRemove).toHaveBeenCalledWith('custom-1');
   });
 

@@ -4,7 +4,7 @@ import AlertRuleRow from './AlertRuleRow';
 import AddRuleForm from './AddRuleForm';
 
 export default function AlertRulesConfig() {
-  const { rules, toggleRule, updateRule, removeRule, addRule } = useAlertRulesStore();
+  const { rules, toggleRule, updateRule, removeRule, addRule, resetRule } = useAlertRulesStore();
 
   const enabledCount = rules.filter((r) => r.enabled).length;
 
@@ -27,6 +27,7 @@ export default function AlertRulesConfig() {
             onToggle={toggleRule}
             onUpdate={updateRule}
             onRemove={removeRule}
+            onReset={resetRule}
           />
         ))}
       </div>
