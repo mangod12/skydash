@@ -3,6 +3,7 @@ import { useMissionStore } from '../stores/missionStore';
 import { useTelemetryStore } from '../stores/telemetryStore';
 import { useActivityStore } from '../stores/activityStore';
 import useNotificationStore from '../stores/notificationStore';
+import { useAuditStore } from '../stores/auditStore';
 import { useMapStore } from '../stores/mapStore';
 
 // Everything a signed-in session pulls in. Left in memory after a sign-out,
@@ -13,7 +14,6 @@ const SESSION_STORES = [
   useMissionStore,
   useTelemetryStore,
   useActivityStore,
-  useNotificationStore,
   useMapStore,
 ];
 
@@ -23,6 +23,10 @@ export function resetSessionData() {
     if (typeof store.getInitialState !== 'function') continue;
     store.setState(store.getInitialState(), true);
   }
+  // These two keep a saved copy per account, so a sign-out only clears what is
+  // in memory and leaves the account's stored trail for its next sign-in.
+  useNotificationStore.getState().reset();
+  useAuditStore.setState({ entries: [] });
 }
 
 export default resetSessionData;
