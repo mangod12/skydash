@@ -1,8 +1,9 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Marker, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 import { useMapStore } from '../../stores/mapStore';
 import { sanitizeLabel } from '../../utils/sanitize';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 
 const INDIGO = '#6366f1';
 
@@ -24,6 +25,8 @@ function makeTempIcon(char) {
 
 function TextInput({ position, onSubmit, onCancel }) {
   const [value, setValue] = useState('');
+  const formRef = useRef(null);
+  useDialogFocus(true, formRef);
 
   useEffect(() => {
     const handleKey = (e) => { if (e.key === 'Escape') onCancel(); };
@@ -42,6 +45,7 @@ function TextInput({ position, onSubmit, onCancel }) {
       <Marker position={position} icon={icon} />
       <div className="fixed inset-0 z-[9999] flex items-start justify-center pt-20 pointer-events-none">
         <form
+          ref={formRef}
           role="dialog"
           aria-label="Place text label"
           className="pointer-events-auto bg-zinc-950/90 backdrop-blur-xl border border-indigo-500/30 rounded-lg px-3 py-2 flex gap-2 items-center"

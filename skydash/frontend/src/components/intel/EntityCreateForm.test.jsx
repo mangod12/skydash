@@ -109,4 +109,25 @@ describe('EntityCreateForm', () => {
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(onClose).toHaveBeenCalledTimes(3);
   });
+
+  it('traps Tab inside the form and returns focus to the opener on close', () => {
+    function Harness({ open }) {
+      return (
+        <div>
+          <button>open entity form</button>
+          <EntityCreateForm open={open} onClose={onClose} />
+        </div>
+      );
+    }
+    const { rerender } = render(<Harness open={false} />);
+    screen.getByText('open entity form').focus();
+    rerender(<Harness open />);
+    expect(document.activeElement).toBe(screen.getByLabelText('Entity name'));
+    const last = screen.getByText('CANCEL');
+    last.focus();
+    expect(fireEvent.keyDown(document, { key: 'Tab' })).toBe(false);
+    expect(document.activeElement).toBe(screen.getByLabelText('Close create entity'));
+    rerender(<Harness open={false} />);
+    expect(document.activeElement).toBe(screen.getByText('open entity form'));
+  });
 });

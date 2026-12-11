@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
@@ -8,9 +8,19 @@ const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:n
  * focus back to whatever opened the dialog when it closes.
  */
 export function useDialogFocus(open, panelRef) {
+  // Captured during render, before anything inside the panel can take focus.
+  // An autoFocus field inside the dialog would otherwise be recorded as the
+  // opener and removed with the dialog, leaving focus on the document body.
+  const openerRef = useRef(null);
+  // eslint-disable-next-line react-hooks/refs -- must read before the panel's own autoFocus runs
+  if (open && openerRef.current === null) {
+    const active = typeof document === 'undefined' ? null : document.activeElement;
+    if (active && active !== document.body) openerRef.current = active;
+  }
+
   useEffect(() => {
-    if (!open) return undefined;
-    const opener = document.activeElement;
+    if (!open) { openerRef.current = null; return undefined; }
+    const opener = openerRef.current;
     const panel = () => panelRef.current;
     const focusables = () => (panel() ? [...panel().querySelectorAll(FOCUSABLE)] : []);
 
@@ -36,7 +46,7 @@ export function useDialogFocus(open, panelRef) {
     return () => {
       cancelAnimationFrame(frame);
       document.removeEventListener('keydown', onKeyDown);
-      if (opener && opener !== document.body && document.contains(opener)) opener.focus?.();
+      if (opener && document.contains(opener)) opener.focus?.();
     };
   }, [open, panelRef]);
 }
