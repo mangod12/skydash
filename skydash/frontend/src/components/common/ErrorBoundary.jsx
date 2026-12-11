@@ -43,6 +43,59 @@ export default class ErrorBoundary extends Component {
 }
 
 /**
+ * Boundary for a routed view. A view that throws, or a lazy chunk that never
+ * arrives, leaves the rest of the app (shell, nav, other views) usable instead
+ * of blanking the screen. Remount it with a key per view so switching views
+ * clears a stale failure.
+ */
+export class ViewBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, error: null };
+  }
+
+  static getDerivedStateFromError(error) {
+    return { hasError: true, error };
+  }
+
+  componentDidCatch(error, info) {
+    console.error(`SkyDash View Error [${this.props.name || 'unknown'}]:`, error, info.componentStack);
+  }
+
+  render() {
+    if (!this.state.hasError) return this.props.children;
+    const label = (this.props.name || 'module').toUpperCase();
+    return (
+      <div role="alert" className="h-full w-full flex items-center justify-center p-6">
+        <div className="max-w-sm text-center space-y-3">
+          <AlertTriangle size={22} className="text-amber-500 mx-auto" />
+          <p className="text-[11px] tracking-wider text-zinc-400">{label} FAILED TO LOAD</p>
+          <p className="text-[10px] text-zinc-600 font-mono break-words">
+            {this.state.error?.message || 'The module stopped responding.'}
+          </p>
+          <div className="flex items-center justify-center gap-2">
+            <button
+              type="button"
+              onClick={() => this.setState({ hasError: false, error: null })}
+              className="px-3 py-1.5 text-[10px] font-medium text-zinc-300 bg-white/[0.05] border border-white/[0.1] rounded-lg hover:bg-white/[0.08] transition-colors"
+            >
+              Retry
+            </button>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="px-3 py-1.5 text-[10px] font-medium text-zinc-300 bg-white/[0.05] border border-white/[0.1] rounded-lg hover:bg-white/[0.08] transition-colors"
+            >
+              Reload app
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+
+/**
  * Granular error boundary for individual panels/sections.
  * Shows inline error instead of crashing entire app.
  */

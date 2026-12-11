@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, cleanup, waitFor } from '@testing-library/react';
+import { render, cleanup, screen, waitFor } from '@testing-library/react';
 
 const h = vi.hoisted(() => ({
   ui: { activeView: 'dashboard' },
+  boom: false,
   auth: { token: null, authEnabled: false, checkAuth: vi.fn() },
   intel: { fetchIntel: vi.fn() },
 }));
@@ -17,7 +18,12 @@ vi.mock('./components/views/DashboardView', () => ({ default: () => <div data-te
 vi.mock('./components/views/FullMapView', () => ({ default: () => <div data-testid="v-map" /> }));
 vi.mock('./components/views/IntelView', () => ({ default: () => <div data-testid="v-intel" /> }));
 vi.mock('./components/views/TelemetryView', () => ({ default: () => <div data-testid="v-telemetry" /> }));
-vi.mock('./components/views/AnalyticsView', () => ({ default: () => <div data-testid="v-analytics" /> }));
+vi.mock('./components/views/AnalyticsView', () => ({
+  default: () => {
+    if (h.boom) throw new Error('analytics blew up');
+    return <div data-testid="v-analytics" />;
+  },
+}));
 vi.mock('./components/views/MissionView', () => ({ default: () => <div data-testid="v-missions" /> }));
 vi.mock('./components/views/ScenarioLabView', () => ({ default: () => <div data-testid="v-scenario" /> }));
 vi.mock('./components/views/SettingsView', () => ({ default: () => <div data-testid="v-settings" /> }));
@@ -26,6 +32,7 @@ import App from './App';
 
 beforeEach(() => {
   h.ui.activeView = 'dashboard';
+  h.boom = false;
   h.auth.token = null;
   h.auth.authEnabled = false;
   h.auth.checkAuth.mockReset();
@@ -71,5 +78,21 @@ describe('App', () => {
     h.auth.authEnabled = null;
     render(<App />);
     expect(h.intel.fetchIntel).not.toHaveBeenCalled();
+  });
+
+  it('keeps the shell usable when a view crashes', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    h.boom = true;
+    h.ui.activeView = 'analytics';
+    const { rerender } = render(<App />);
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('ANALYTICS FAILED TO LOAD');
+    expect(screen.getByTestId('shell')).toBeTruthy();
+    h.boom = false;
+    h.ui.activeView = 'dashboard';
+    rerender(<App />);
+    expect(await screen.findByTestId('v-dashboard')).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+    console.error.mockRestore();
   });
 });
