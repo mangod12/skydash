@@ -43,4 +43,19 @@ describe('bookmark loading from localStorage', () => {
     store.skydash_bookmarks = JSON.stringify({ version: 2, bookmarks: [] });
     expect(await load()).toEqual([]);
   });
+
+  it('reads only the signed-in account\'s saved views', async () => {
+    store['skydash_user'] = JSON.stringify({ username: 'anshaj' });
+    store['skydash_bookmarks::anshaj'] = JSON.stringify({ version: 2, bookmarks: [good('mine')] });
+    store['skydash_bookmarks'] = JSON.stringify({ version: 2, bookmarks: [good('someone-else')] });
+    expect((await load()).map((b) => b.id)).toEqual(['mine']);
+  });
+
+  it('writes saved views under the signed-in account\'s key', async () => {
+    store['skydash_user'] = JSON.stringify({ username: 'anshaj' });
+    const { useBookmarkStore } = await import('./bookmarkStore');
+    useBookmarkStore.getState().addBookmark({ name: 'Gate route', type: 'mapview', config: { center: [1, 2], zoom: 3 } });
+    expect(JSON.parse(store['skydash_bookmarks::anshaj']).bookmarks.some((b) => b.name === 'Gate route')).toBe(true);
+    expect(store['skydash_bookmarks']).toBeUndefined();
+  });
 });

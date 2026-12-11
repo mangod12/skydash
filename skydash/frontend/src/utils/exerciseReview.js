@@ -1,4 +1,5 @@
 import { buildScenarioFrame, SCENARIOS, FLEET_PRESETS, INJECTION_EVENTS } from './scenarioEngine';
+import { scopedStorageKey } from './storageScope';
 
 export const EXERCISE_ARCHIVE_KEY = 'skydash.exercise-reviews.v1';
 // Bump this ID when the scenario model changes. Saved scores/events stay immutable.
@@ -53,7 +54,7 @@ export function captureExerciseReview(state, { id, title, notes = '', now = Date
 
 export function readExerciseArchive(storage) {
   try {
-    const raw = storage.getItem(EXERCISE_ARCHIVE_KEY);
+    const raw = storage.getItem(scopedStorageKey(EXERCISE_ARCHIVE_KEY));
     if (raw === null) return { reviews: [], error: '' };
     if (raw.length > 200000) throw new Error('Archive too large');
     const parsed = JSON.parse(raw);
@@ -74,7 +75,7 @@ export function writeExerciseArchive(storage, reviews, expectedReviews) {
   }
   if (!Array.isArray(reviews) || reviews.length > MAX_EXERCISE_REVIEWS || reviews.some(item => !validateExerciseReview(item))
     || new Set(reviews.map(item => item.id)).size !== reviews.length) throw new Error('Invalid exercise archive');
-  storage.setItem(EXERCISE_ARCHIVE_KEY, JSON.stringify(reviews));
+  storage.setItem(scopedStorageKey(EXERCISE_ARCHIVE_KEY), JSON.stringify(reviews));
 }
 
 export function exerciseComparison(current, baseline) {
