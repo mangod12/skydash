@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Command } from 'cmdk';
 import { timeAgo } from '../../utils/timeAgo';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 import { useUIStore } from '../../stores/uiStore';
 import { useIntelStore } from '../../stores/intelStore';
 import { useMissionStore } from '../../stores/missionStore';
@@ -48,6 +49,8 @@ const relTime = (ts) => timeAgo(ts, '');
 export default function CommandPalette() {
   const { commandPaletteOpen, toggleCommandPalette, setActiveView } = useUIStore();
   const [query, setQuery] = useState('');
+  const panelRef = useRef(null);
+  useDialogFocus(commandPaletteOpen, panelRef);
 
   if (!commandPaletteOpen) return null;
 
@@ -90,7 +93,7 @@ export default function CommandPalette() {
   };
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Command palette" className="fixed inset-0 z-50 flex items-start justify-center pt-[20vh]">
+    <div ref={panelRef} role="dialog" aria-modal="true" aria-label="Command palette" className="fixed inset-0 z-50 flex items-start justify-center pt-[20vh]">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={close} />
       <Command
         className="relative w-full max-w-lg bg-zinc-900/95 border border-white/[0.1] rounded-2xl shadow-2xl overflow-hidden backdrop-blur-xl"
