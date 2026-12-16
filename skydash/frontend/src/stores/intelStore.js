@@ -147,6 +147,8 @@ export const useIntelStore = create((set, get) => ({
   loading: false,
   lastSyncedAt: null,
   syncError: null,
+  // True while the panels are still showing the built-in demo entities.
+  showingSampleData: true,
 
   selectEntity: (id) => set({ selectedEntityId: id }),
   clearSelection: () => set({ selectedEntityId: null }),
@@ -171,6 +173,7 @@ export const useIntelStore = create((set, get) => ({
       ),
       lastSyncedAt: Date.now(),
       syncError: null,
+      showingSampleData: false,
     };
   }),
 

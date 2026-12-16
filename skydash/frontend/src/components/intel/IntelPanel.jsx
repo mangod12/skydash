@@ -15,7 +15,7 @@ import { useUIStore } from '../../stores/uiStore';
 import { useBookmarkStore } from '../../stores/bookmarkStore';
 
 export default function IntelPanel() {
-  const { entities, selectedEntityId, selectEntity, filterTag, setFilterTag } = useIntelStore();
+  const { entities, selectedEntityId, selectEntity, filterTag, setFilterTag, showingSampleData } = useIntelStore();
   const entityCreateOpen = useUIStore((s) => s.entityCreateOpen);
   const setEntityCreateOpen = useUIStore((s) => s.setEntityCreateOpen);
   const [search, setSearch] = useState('');
@@ -66,9 +66,19 @@ export default function IntelPanel() {
       {/* Header */}
       <div className="p-3 border-b border-white/[0.06] space-y-2 shrink-0">
         <div className="flex items-center justify-between">
-          <h2 className="text-[10px] font-semibold tracking-[0.15em] text-zinc-500">
-            INTELLIGENCE
-          </h2>
+          <div className="flex items-center gap-2">
+            <h2 className="text-[10px] font-semibold tracking-[0.15em] text-zinc-500">
+              INTELLIGENCE
+            </h2>
+            {showingSampleData && (
+              <span
+                title="Built-in demo entities. Live intel has not loaded yet."
+                className="px-1.5 py-0.5 rounded border border-amber-500/30 bg-amber-500/10 text-[8px] font-bold tracking-wider text-amber-400"
+              >
+                SAMPLE DATA
+              </span>
+            )}
+          </div>
           <div className="flex items-center gap-2">
             {selectMode && selectedIds.size > 0 && (
               <span className="text-[9px] font-mono tabular-nums text-indigo-400">
