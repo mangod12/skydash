@@ -49,6 +49,15 @@ beforeEach(() => { [selectEntity, setFilterTag, setEntityCreateOpen].forEach((f)
 afterEach(cleanup);
 
 describe('IntelPanel', () => {
+  it('labels seeded demo entities as sample data until live intel loads', () => {
+    render(<IntelPanel />);
+    expect(screen.getByText('SAMPLE DATA')).toBeTruthy();
+    cleanup();
+    setup({ showingSampleData: false });
+    render(<IntelPanel />);
+    expect(screen.queryByText('SAMPLE DATA')).toBeNull();
+  });
+
   it('lists every entity with a count', () => {
     render(<IntelPanel />);
     expect(screen.getByText('3 of 3 entities')).toBeTruthy();

@@ -20,6 +20,7 @@ beforeEach(() => {
     loading: false,
     lastSyncedAt: null,
     syncError: null,
+    showingSampleData: initialState.showingSampleData,
   });
 });
 
@@ -111,6 +112,15 @@ describe('intelStore', () => {
     expect(state.selectedEntityId).toBeNull();
     expect(state.comparedEntities).toEqual([null, null]);
     expect(state.lastSyncedAt).toBeGreaterThan(0);
+    expect(state.showingSampleData).toBe(false);
+  });
+
+  it('starts on sample data and only leaves that state once a real snapshot lands', () => {
+    expect(store.getState().showingSampleData).toBe(true);
+    expect(store.getState().entities.length).toBeGreaterThan(0);
+
+    store.getState().hydrateIntel({ entities: [], relationships: [], events: [] });
+    expect(store.getState().showingSampleData).toBe(false);
   });
 
   it('updateEntity modifies entity fields', () => {
