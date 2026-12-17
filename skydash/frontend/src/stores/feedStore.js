@@ -73,6 +73,9 @@ export const useFeedStore = create((set, get) => ({
   items: [],
   isPaused: false,
   filter: 'all',
+  // Every item here is generated locally by startSimulation; nothing is read
+  // from a sensor or a server, so the UI must not label the feed as live.
+  simulated: true,
 
   addItem: (item) => set((s) => ({
     items: [item, ...s.items].slice(0, MAX_ITEMS),
