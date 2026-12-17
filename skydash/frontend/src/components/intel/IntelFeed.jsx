@@ -38,12 +38,24 @@ function FilterTabs({ active, onChange }) {
   );
 }
 
-function LiveIndicator({ isPaused }) {
+function LiveIndicator({ isPaused, simulated }) {
   if (isPaused) {
     return (
       <div className="flex items-center gap-1.5">
         <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500" />
         <span className="text-[9px] font-bold tracking-wider text-amber-400">PAUSED</span>
+      </div>
+    );
+  }
+
+  if (simulated) {
+    return (
+      <div
+        className="flex items-center gap-1.5"
+        title="Sample events generated in the browser for this demo. Not a live sensor or server feed."
+      >
+        <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500" />
+        <span className="text-[9px] font-bold tracking-wider text-amber-400">SIM</span>
       </div>
     );
   }
@@ -62,6 +74,7 @@ function LiveIndicator({ isPaused }) {
 export default function IntelFeed() {
   const items = useFeedStore((s) => s.items);
   const isPaused = useFeedStore((s) => s.isPaused);
+  const simulated = useFeedStore((s) => s.simulated);
   const filter = useFeedStore((s) => s.filter);
   const setFilter = useFeedStore((s) => s.setFilter);
   const pause = useFeedStore((s) => s.pause);
@@ -107,7 +120,7 @@ export default function IntelFeed() {
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <LiveIndicator isPaused={isPaused} />
+          <LiveIndicator isPaused={isPaused} simulated={simulated !== false} />
           <button
             type="button"
             aria-label={isPaused ? 'Resume auto-scroll' : 'Pause auto-scroll'}

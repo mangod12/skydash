@@ -20,7 +20,7 @@ const items = [
   { id: 3, severity: 'warning', text: 'warn one' },
 ];
 const mk = (o = {}) => ({
-  items, isPaused: false, filter: 'all', setFilter: vi.fn(), pause: vi.fn(), resume: vi.fn(),
+  items, isPaused: false, filter: 'all', simulated: true, setFilter: vi.fn(), pause: vi.fn(), resume: vi.fn(),
   clear: vi.fn(), startSimulation: vi.fn(), stopSimulation: vi.fn(), ...o,
 });
 
@@ -35,11 +35,27 @@ describe('IntelFeed', () => {
     expect(h.s.stopSimulation).toHaveBeenCalledTimes(1);
   });
 
-  it('shows all items with a count and LIVE status', () => {
+  it('shows all items with a count and marks the generated feed as simulated', () => {
     render(<IntelFeed />);
     expect(screen.getAllByTestId('item')).toHaveLength(3);
     expect(screen.getByText('(3)')).toBeTruthy();
+    expect(screen.getByText('SIM')).toBeTruthy();
+    expect(screen.queryByText('LIVE')).toBeNull();
+    expect(screen.getByTitle(/Sample events generated in the browser/)).toBeTruthy();
+  });
+
+  it('only says LIVE when the feed is not simulated', () => {
+    h.s = mk({ simulated: false });
+    render(<IntelFeed />);
     expect(screen.getByText('LIVE')).toBeTruthy();
+    expect(screen.queryByText('SIM')).toBeNull();
+  });
+
+  it('still reports a paused simulated feed as paused', () => {
+    h.s = mk({ isPaused: true });
+    render(<IntelFeed />);
+    expect(screen.getByText('PAUSED')).toBeTruthy();
+    expect(screen.queryByText('SIM')).toBeNull();
   });
 
   it('filters by severity and reports the pressed tab', () => {
