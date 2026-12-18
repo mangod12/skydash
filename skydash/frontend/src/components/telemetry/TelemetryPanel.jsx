@@ -8,9 +8,10 @@ import SignalMeter from './SignalMeter';
 import GpsSkyView from './GpsSkyView';
 import MultiChart from './MultiChart';
 import { useTelemetryStore } from '../../stores/telemetryStore';
+import { useUIStore } from '../../stores/uiStore';
 
 export default function TelemetryPanel() {
-  const { data, isConnected, latency } = useTelemetryStore();
+  const { data, isConnected, latency, hasEverConnected } = useTelemetryStore();
 
   return (
     <div className="h-full flex flex-col gap-2.5 p-3 overflow-y-auto">
@@ -32,6 +33,22 @@ export default function TelemetryPanel() {
             />
           </div>
         </div>
+        {!isConnected && (
+          <div className="mt-2 pt-2 border-t border-white/[0.04] flex flex-wrap items-center gap-x-2 gap-y-1">
+            <p className="text-[9px] leading-snug text-amber-300/80">
+              {hasEverConnected
+                ? 'Telemetry link lost. Instruments keep their last readings.'
+                : 'No telemetry source connected, so the instruments have no readings.'}
+            </p>
+            <button
+              type="button"
+              onClick={() => useUIStore.getState().setActiveView('scenario')}
+              className="px-2 py-0.5 rounded border border-white/[0.08] text-[9px] tracking-wider text-zinc-400 hover:text-indigo-400 transition-colors"
+            >
+              Open Scenario Lab
+            </button>
+          </div>
+        )}
       </GlassCard>
 
       {/* Primary Flight Display */}
