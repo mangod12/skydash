@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { render, cleanup } from '@testing-library/react';
+import { render, cleanup, fireEvent } from '@testing-library/react';
 
 const h = vi.hoisted(() => ({ state: {} }));
 vi.mock('../../stores/telemetryStore', () => ({ useTelemetryStore: () => h.state }));
@@ -11,6 +11,7 @@ vi.mock('./GpsSkyView', () => ({ default: () => <div data-testid="gps" /> }));
 vi.mock('./MultiChart', () => ({ default: () => <div data-testid="chart" /> }));
 
 import TelemetryPanel from './TelemetryPanel';
+import { useUIStore } from '../../stores/uiStore';
 
 afterEach(cleanup);
 
@@ -37,6 +38,30 @@ describe('TelemetryPanel', () => {
     expect(container.textContent).not.toContain('NaN');
     expect(container.textContent).not.toContain('undefined');
     expect(container.textContent).toContain('--');
+  });
+
+  it('explains a feed that never connected and offers the recorded-flight path', () => {
+    const setActiveView = vi.fn();
+    useUIStore.setState({ setActiveView });
+    h.state = { isConnected: false, latency: 0, data: null, hasEverConnected: false };
+    const { container, getByText } = render(<TelemetryPanel />);
+    expect(container.textContent).toContain('No telemetry source connected');
+    fireEvent.click(getByText('Open Scenario Lab'));
+    expect(setActiveView).toHaveBeenCalledWith('scenario');
+  });
+
+  it('says the link was lost when it had connected before', () => {
+    h.state = { isConnected: false, latency: 0, data: null, hasEverConnected: true };
+    const { container } = render(<TelemetryPanel />);
+    expect(container.textContent).toContain('Telemetry link lost');
+    expect(container.textContent).not.toContain('No telemetry source connected');
+  });
+
+  it('shows no hint while connected', () => {
+    h.state = { isConnected: true, latency: 5, data: { flight_mode: 'AUTO' } };
+    const { container, queryByText } = render(<TelemetryPanel />);
+    expect(container.textContent).not.toContain('No telemetry source connected');
+    expect(queryByText('Open Scenario Lab')).toBeNull();
   });
 
   it('ignores a non-string flight mode', () => {
