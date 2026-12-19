@@ -148,10 +148,27 @@ export default function IntelPanel() {
       {/* Entity list */}
       <div className="flex-1 relative min-h-0">
         {filtered.length === 0 ? (
-          <div className="h-full flex items-center justify-center">
-            <div className="text-center text-zinc-700 text-[10px] tracking-wider py-8">
-              NO ENTITIES MATCH FILTERS
-            </div>
+          <div className="h-full flex items-center justify-center px-4">
+            {entities.length === 0 ? (
+              <div className="text-center space-y-2 py-8">
+                <p className="text-[10px] tracking-wider text-zinc-500">NO ENTITIES YET</p>
+                <p className="text-[9px] leading-snug text-zinc-600">
+                  Nothing has been ingested for this account.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setEntityCreateOpen(true)}
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded border border-white/[0.08] text-[9px] tracking-wider text-zinc-400 hover:text-indigo-400 transition-colors"
+                >
+                  <Plus size={10} />
+                  CREATE ENTITY
+                </button>
+              </div>
+            ) : (
+              <div className="text-center text-zinc-700 text-[10px] tracking-wider py-8">
+                NO ENTITIES MATCH FILTERS
+              </div>
+            )}
           </div>
         ) : (
           <VirtualList
