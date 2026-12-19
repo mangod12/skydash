@@ -58,6 +58,21 @@ describe('IntelPanel', () => {
     expect(screen.queryByText('SAMPLE DATA')).toBeNull();
   });
 
+  it('tells an empty store apart from an empty filter result', () => {
+    setup({ entities: [] });
+    render(<IntelPanel />);
+    expect(screen.getByText('NO ENTITIES YET')).toBeTruthy();
+    expect(screen.queryByText('NO ENTITIES MATCH FILTERS')).toBeNull();
+    fireEvent.click(screen.getByText('CREATE ENTITY'));
+    expect(setEntityCreateOpen).toHaveBeenCalledWith(true);
+    cleanup();
+    setup();
+    render(<IntelPanel />);
+    fireEvent.change(screen.getByLabelText('Search entities'), { target: { value: 'zzz' } });
+    expect(screen.getByText('NO ENTITIES MATCH FILTERS')).toBeTruthy();
+    expect(screen.queryByText('NO ENTITIES YET')).toBeNull();
+  });
+
   it('lists every entity with a count', () => {
     render(<IntelPanel />);
     expect(screen.getByText('3 of 3 entities')).toBeTruthy();
