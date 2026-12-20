@@ -71,22 +71,31 @@ function scheduleNext(addItem) {
 
 export const useFeedStore = create((set, get) => ({
   items: [],
+  // Items that arrived while paused. They are held, not dropped, and are
+  // prepended when the feed resumes.
+  pending: [],
   isPaused: false,
   filter: 'all',
   // Every item here is generated locally by startSimulation; nothing is read
   // from a sensor or a server, so the UI must not label the feed as live.
   simulated: true,
 
-  addItem: (item) => set((s) => ({
-    items: [item, ...s.items].slice(0, MAX_ITEMS),
-  })),
+  addItem: (item) => set((s) => (
+    s.isPaused
+      ? { pending: [item, ...s.pending].slice(0, MAX_ITEMS) }
+      : { items: [item, ...s.items].slice(0, MAX_ITEMS) }
+  )),
 
   pause: () => set({ isPaused: true }),
-  resume: () => set({ isPaused: false }),
+  resume: () => set((s) => ({
+    isPaused: false,
+    items: [...s.pending, ...s.items].slice(0, MAX_ITEMS),
+    pending: [],
+  })),
 
   setFilter: (filter) => set({ filter }),
 
-  clear: () => set({ items: [] }),
+  clear: () => set({ items: [], pending: [] }),
 
   getFiltered: () => {
     const { items, filter } = get();
@@ -96,8 +105,9 @@ export const useFeedStore = create((set, get) => ({
 
   startSimulation: () => {
     if (intervalId) return;
-    // Paused means the live feed stops growing; the timer keeps running so resume picks up again.
-    scheduleNext((item) => { if (!get().isPaused) get().addItem(item); });
+    // Paused means the list stops growing; the timer keeps running and
+    // addItem holds what arrives so resume can show it.
+    scheduleNext((item) => get().addItem(item));
   },
 
   stopSimulation: () => {

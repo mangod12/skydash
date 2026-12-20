@@ -38,12 +38,18 @@ function FilterTabs({ active, onChange }) {
   );
 }
 
-function LiveIndicator({ isPaused, simulated }) {
+function LiveIndicator({ isPaused, simulated, held = 0 }) {
   if (isPaused) {
     return (
-      <div className="flex items-center gap-1.5">
+      <div
+        className="flex items-center gap-1.5"
+        title="The list is not growing while you read. Events that arrive are held and shown when you resume."
+      >
         <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500" />
         <span className="text-[9px] font-bold tracking-wider text-amber-400">PAUSED</span>
+        {held > 0 && (
+          <span className="text-[9px] font-mono tabular-nums text-zinc-500">+{held} held</span>
+        )}
       </div>
     );
   }
@@ -75,6 +81,7 @@ export default function IntelFeed() {
   const items = useFeedStore((s) => s.items);
   const isPaused = useFeedStore((s) => s.isPaused);
   const simulated = useFeedStore((s) => s.simulated);
+  const held = useFeedStore((s) => (s.pending ?? []).length);
   const filter = useFeedStore((s) => s.filter);
   const setFilter = useFeedStore((s) => s.setFilter);
   const pause = useFeedStore((s) => s.pause);
@@ -120,13 +127,13 @@ export default function IntelFeed() {
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <LiveIndicator isPaused={isPaused} simulated={simulated !== false} />
+          <LiveIndicator isPaused={isPaused} simulated={simulated !== false} held={held} />
           <button
             type="button"
-            aria-label={isPaused ? 'Resume auto-scroll' : 'Pause auto-scroll'}
+            aria-label={isPaused ? 'Resume feed' : 'Pause feed'}
             onClick={() => isPaused ? resume() : pause()}
             className="p-1 rounded hover:bg-white/[0.06] text-zinc-500 hover:text-zinc-300 transition-colors"
-            title={isPaused ? 'Resume auto-scroll' : 'Pause auto-scroll'}
+            title={isPaused ? 'Resume the feed and show held events' : 'Stop the list from growing while you read; arriving events are held'}
           >
             {isPaused ? <Play size={10} /> : <Pause size={10} />}
           </button>

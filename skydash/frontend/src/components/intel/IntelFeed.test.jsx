@@ -20,7 +20,7 @@ const items = [
   { id: 3, severity: 'warning', text: 'warn one' },
 ];
 const mk = (o = {}) => ({
-  items, isPaused: false, filter: 'all', simulated: true, setFilter: vi.fn(), pause: vi.fn(), resume: vi.fn(),
+  items, isPaused: false, filter: 'all', simulated: true, pending: [], setFilter: vi.fn(), pause: vi.fn(), resume: vi.fn(),
   clear: vi.fn(), startSimulation: vi.fn(), stopSimulation: vi.fn(), ...o,
 });
 
@@ -71,14 +71,25 @@ describe('IntelFeed', () => {
 
   it('pause and resume toggle with matching labels', () => {
     render(<IntelFeed />);
-    fireEvent.click(screen.getByRole('button', { name: 'Pause auto-scroll' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Pause feed' }));
     expect(h.s.pause).toHaveBeenCalled();
     cleanup();
     h.s = mk({ isPaused: true });
     render(<IntelFeed />);
     expect(screen.getByText('PAUSED')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Resume auto-scroll' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Resume feed' }));
     expect(h.s.resume).toHaveBeenCalled();
+  });
+
+  it('counts the events held while paused', () => {
+    h.s = mk({ isPaused: true, pending: [{ id: 9 }, { id: 10 }] });
+    render(<IntelFeed />);
+    expect(screen.getByText('PAUSED')).toBeTruthy();
+    expect(screen.getByText('+2 held')).toBeTruthy();
+    cleanup();
+    h.s = mk({ isPaused: true, pending: [] });
+    render(<IntelFeed />);
+    expect(screen.queryByText(/held/)).toBeNull();
   });
 
   it('clear calls the store', () => {
