@@ -6,7 +6,7 @@ const item = (id, severity = 'info') => ({ id, severity });
 beforeEach(() => {
   vi.useFakeTimers();
   useFeedStore.getState().stopSimulation();
-  useFeedStore.setState({ items: [], isPaused: false, filter: 'all' });
+  useFeedStore.setState({ items: [], pending: [], isPaused: false, filter: 'all' });
 });
 afterEach(() => {
   useFeedStore.getState().stopSimulation();
@@ -68,6 +68,30 @@ describe('feedStore', () => {
     useFeedStore.getState().startSimulation();
     vi.advanceTimersByTime(8100);
     expect(useFeedStore.getState().items.length).toBeGreaterThan(0);
+  });
+
+  it('holds items that arrive while paused and shows them on resume', () => {
+    const s = useFeedStore.getState();
+    s.addItem(item('before'));
+    s.pause();
+    s.addItem(item('held-1'));
+    s.addItem(item('held-2'));
+    expect(useFeedStore.getState().items.map((i) => i.id)).toEqual(['before']);
+    expect(useFeedStore.getState().pending.map((i) => i.id)).toEqual(['held-2', 'held-1']);
+    s.resume();
+    const after = useFeedStore.getState();
+    expect(after.items.map((i) => i.id)).toEqual(['held-2', 'held-1', 'before']);
+    expect(after.pending).toEqual([]);
+  });
+
+  it('clears held items along with the list', () => {
+    const s = useFeedStore.getState();
+    s.pause();
+    s.addItem(item('held'));
+    s.clear();
+    expect(useFeedStore.getState().pending).toEqual([]);
+    s.resume();
+    expect(useFeedStore.getState().items).toEqual([]);
   });
 
   it('pause stops the simulated feed from growing and resume restarts it', () => {
