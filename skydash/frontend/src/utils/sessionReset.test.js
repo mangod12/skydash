@@ -7,9 +7,11 @@ import { useTelemetryStore } from '../stores/telemetryStore';
 import { useActivityStore } from '../stores/activityStore';
 import useNotificationStore from '../stores/notificationStore';
 import { useMapStore } from '../stores/mapStore';
+import { useFeedStore } from '../stores/feedStore';
+import { useProvenanceStore } from '../stores/provenanceStore';
 
 beforeEach(() => {
-  for (const store of [useIntelStore, useMissionStore, useTelemetryStore, useActivityStore, useNotificationStore, useMapStore]) {
+  for (const store of [useIntelStore, useMissionStore, useTelemetryStore, useActivityStore, useNotificationStore, useMapStore, useFeedStore, useProvenanceStore]) {
     store.setState(store.getInitialState(), true);
   }
 });
@@ -40,6 +42,25 @@ describe('resetSessionData', () => {
     expect(useActivityStore.getState().activities).toEqual([]);
     expect(useNotificationStore.getState().notifications.some((n) => n.id === 'n-1')).toBe(false);
     expect(useMapStore.getState().annotations).toEqual([]);
+  });
+
+  it('clears the feed and the provenance trail the session built', () => {
+    useFeedStore.setState({
+      items: [{ id: 'feed-1', title: 'Perimeter contact' }],
+      pending: [{ id: 'feed-2', title: 'Held while paused' }],
+      isPaused: true,
+    });
+    useProvenanceStore.setState((state) => ({
+      entries: [...state.entries, { id: 'prov-user-1', entityId: 'secret-1', action: 'created', actor: 'analyst' }],
+    }));
+    expect(useProvenanceStore.getState().entries.some((e) => e.id === 'prov-user-1')).toBe(true);
+
+    resetSessionData();
+
+    expect(useFeedStore.getState().items).toEqual([]);
+    expect(useFeedStore.getState().pending).toEqual([]);
+    expect(useFeedStore.getState().isPaused).toBe(false);
+    expect(useProvenanceStore.getState().entries.some((e) => e.id === 'prov-user-1')).toBe(false);
   });
 
   it('keeps the store actions usable after a reset', () => {
