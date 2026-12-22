@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, cleanup } from '@testing-library/react';
+import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 
 const seen = {};
 const { cap } = vi.hoisted(() => ({ cap: (name, key) => ({ default: (props) => { globalThis.__seen[name] = props; return <div data-testid={key || name} />; } }) }));
@@ -19,6 +19,7 @@ vi.mock('./AnalyticsCharts', () => ({
 import AnalyticsView from './AnalyticsView';
 import { useIntelStore } from '../../stores/intelStore';
 import { useTelemetryStore } from '../../stores/telemetryStore';
+import { useUIStore } from '../../stores/uiStore';
 
 beforeEach(() => {
   for (const k of Object.keys(seen)) delete seen[k];
@@ -28,6 +29,25 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('AnalyticsView', () => {
+  it('explains the empty telemetry sections when there is no link', () => {
+    const setActiveView = vi.fn();
+    useUIStore.setState({ setActiveView });
+    render(<AnalyticsView />);
+    expect(screen.getByText(/No telemetry link, so the altitude trend/)).toBeTruthy();
+    fireEvent.click(screen.getByText('Open Scenario Lab'));
+    expect(setActiveView).toHaveBeenCalledWith('scenario');
+  });
+
+  it('shows no such note once telemetry is connected or history exists', () => {
+    useTelemetryStore.setState({ isConnected: true });
+    render(<AnalyticsView />);
+    expect(screen.queryByText(/No telemetry link, so the altitude trend/)).toBeNull();
+    cleanup();
+    useTelemetryStore.setState({ isConnected: false, history: [{ t: 1 }] });
+    render(<AnalyticsView />);
+    expect(screen.queryByText(/No telemetry link, so the altitude trend/)).toBeNull();
+  });
+
   it('renders zero stats on an empty store', () => {
     render(<AnalyticsView />);
     expect(screen.getByText('TOTAL ENTITIES')).toBeTruthy();
