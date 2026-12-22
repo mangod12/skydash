@@ -4,6 +4,7 @@ import RiskOverview from '../intel/RiskOverview';
 import { PanelBoundary } from '../common/ErrorBoundary';
 import { useIntelStore } from '../../stores/intelStore';
 import { useTelemetryStore } from '../../stores/telemetryStore';
+import { useUIStore } from '../../stores/uiStore';
 import { generateNetworkSummary } from '../../utils/networkAnalysis';
 import { EntityDistributionChart, ThreatBreakdownChart, AltitudeTrendChart } from './AnalyticsCharts';
 import ThreatTrendChart from './ThreatTrendChart';
@@ -27,6 +28,7 @@ export default function AnalyticsView() {
   const events = useIntelStore((s) => s.events);
   const history = useTelemetryStore((s) => s.history);
   const fleet = useTelemetryStore((s) => s.fleet);
+  const isConnected = useTelemetryStore((s) => s.isConnected);
 
   const networkSummary = useMemo(
     () => generateNetworkSummary(entities, relationships || [], events),
@@ -67,6 +69,21 @@ export default function AnalyticsView() {
     <PanelBoundary name="Analytics">
     <div className="h-full overflow-y-auto p-4">
       <div className="max-w-6xl mx-auto space-y-4">
+        {!isConnected && !(history?.length) && (
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded border border-amber-500/20 bg-amber-500/[0.04] px-3 py-2">
+            <p className="text-[10px] leading-snug text-amber-300/80">
+              No telemetry link, so the altitude trend and fleet sections stay empty.
+            </p>
+            <button
+              type="button"
+              onClick={() => useUIStore.getState().setActiveView('scenario')}
+              className="px-2 py-0.5 rounded border border-white/[0.08] text-[9px] tracking-wider text-zinc-400 hover:text-indigo-400 transition-colors"
+            >
+              Open Scenario Lab
+            </button>
+          </div>
+        )}
+
         {/* Top stats row */}
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
           <GlassCard className="!p-4">
