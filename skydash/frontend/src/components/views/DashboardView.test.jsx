@@ -48,12 +48,19 @@ describe('DashboardView', () => {
     setup();
     render(<DashboardView />);
     expect(fetchMissions).toHaveBeenCalledTimes(1);
-    expect(stat('FLEET STATUS').textContent).toContain('NO DRONES');
+    expect(stat('FLEET STATUS').textContent).toContain('NO TELEMETRY LINK');
     expect(stat('FLEET STATUS').dataset.empty).toBe('true');
     expect(stat('THREAT OVERVIEW').dataset.empty).toBe('true');
     expect(stat('SYSTEM HEALTH').textContent).toContain('OFFLINE');
     expect(stat('SYSTEM HEALTH').textContent).toContain('RECONNECTING...');
     expect(screen.getByTestId('progress').textContent).toBe('none');
+  });
+
+  it('says NO DRONES only when the link is up but no drone is reporting', () => {
+    setup({ isConnected: true });
+    render(<DashboardView />);
+    expect(stat('FLEET STATUS').textContent).toContain('NO DRONES');
+    expect(stat('FLEET STATUS').textContent).not.toContain('NO TELEMETRY LINK');
   });
 
   it('reports a connected fleet with average battery and latency', () => {

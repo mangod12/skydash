@@ -131,7 +131,8 @@ export default function DashboardView() {
           <StatCard
             label="FLEET STATUS" value={droneCount} icon={Wifi}
             sub={allConnected ? `ALL CONNECTED \u00B7 ${avgBattery}% AVG BAT`
-              : droneCount > 0 ? `PARTIAL \u00B7 ${avgBattery}% AVG BAT` : 'NO DRONES'}
+              : droneCount > 0 ? `PARTIAL \u00B7 ${avgBattery}% AVG BAT`
+                : isConnected ? 'NO DRONES' : 'NO TELEMETRY LINK'}
             accent={allConnected ? 'emerald' : 'amber'} empty={droneCount === 0}
             freshness={formatFreshness(fleetUpdatedAt)}
           />
