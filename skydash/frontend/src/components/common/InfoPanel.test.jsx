@@ -39,7 +39,17 @@ describe('InfoPanel', () => {
   it('lists the documented keyboard shortcuts as kbd elements', () => {
     const { container } = render(<InfoPanel open onClose={() => {}} />);
     const keys = [...container.querySelectorAll('kbd')].map((k) => k.textContent);
-    expect(keys).toEqual(expect.arrayContaining(['D', 'M', 'T', 'I', 'Ctrl+K', 'B', '?', 'Esc']));
+    expect(keys).toEqual(expect.arrayContaining(['D', 'M', 'T', 'I', 'L', 'O', 'A', 'Ctrl+K', 'N', 'B', '`', '?', 'Esc']));
+  });
+
+  it('documents every single-key view shortcut the app listens for', () => {
+    const { container } = render(<InfoPanel open onClose={() => {}} />);
+    const text = container.textContent;
+    for (const view of ['Dashboard', 'Map —', 'Telemetry', 'Intel', 'Scenario Lab', 'Missions', 'Analytics']) {
+      expect(text).toContain(view);
+    }
+    expect(text).toContain('Toggle the notification center');
+    expect(text).toContain('Toggle the mini console');
   });
 
   it('closes via the close button', () => {

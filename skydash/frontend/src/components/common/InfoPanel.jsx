@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useDialogFocus } from '../../hooks/useDialogFocus';
-import { X, Keyboard, Map, Radio, Brain, BarChart3, Settings, Crosshair } from 'lucide-react';
+import { X, Keyboard, Map, Radio, Brain, BarChart3, Settings, Crosshair, Target, Radar, Bell } from 'lucide-react';
 
 const SECTIONS = [
   {
@@ -11,7 +11,9 @@ const SECTIONS = [
       { icon: Map, key: 'M', text: 'Map — fullscreen map with HUD, drone trails, entity markers' },
       { icon: Radio, key: 'T', text: 'Telemetry — attitude indicator, battery, signal, charts' },
       { icon: Brain, key: 'I', text: 'Intel — entity list, timeline, link analysis graph, NLQ, exports' },
-      { icon: BarChart3, key: null, text: 'Analytics — stat cards, charts, fleet status (click sidebar)' },
+      { icon: Radar, key: 'L', text: 'Scenario Lab — run scenarios, load a recorded flight log' },
+      { icon: Target, key: 'O', text: 'Missions — create missions, link entities, analyst notes' },
+      { icon: BarChart3, key: 'A', text: 'Analytics — stat cards, charts, fleet status' },
       { icon: Settings, key: null, text: 'Settings — theme picker, connection info, shortcuts' },
     ],
   },
@@ -41,7 +43,9 @@ const SECTIONS = [
     title: 'KEYBOARD SHORTCUTS',
     items: [
       { icon: Keyboard, key: 'Ctrl+K', text: 'Command palette — search and navigate anywhere' },
+      { icon: Bell, key: 'N', text: 'Toggle the notification center' },
       { icon: null, key: 'B', text: 'Toggle sidebar expand/collapse' },
+      { icon: null, key: '`', text: 'Toggle the mini console' },
       { icon: null, key: '?', text: 'Show keyboard shortcuts overlay' },
       { icon: null, key: 'Esc', text: 'Close any open panel or modal' },
     ],
