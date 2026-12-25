@@ -6,12 +6,20 @@ import { useMissionStore } from '../../stores/missionStore';
 import { useAuthStore } from '../../stores/authStore';
 import { useUIStore } from '../../stores/uiStore';
 
+const cfg = vi.hoisted(() => ({ apiConfigured: true }));
+vi.mock('../../utils/runtimeConfig', async (importOriginal) => ({
+  ...(await importOriginal()),
+  get API_CONFIGURED() { return cfg.apiConfigured; },
+  BACKEND_CONFIGURED: true,
+}));
+
 const createMission = vi.fn();
 const fetchMissions = vi.fn();
 const onSelect = vi.fn();
 
 beforeEach(() => {
   [createMission, fetchMissions, onSelect].forEach((f) => f.mockReset());
+  cfg.apiConfigured = true;
   useAuthStore.setState({ authEnabled: false, user: null });
   useUIStore.setState({ missionCreateOpen: false });
   useMissionStore.setState({ createMission, fetchMissions, fetchError: false });
@@ -49,6 +57,14 @@ describe('MissionList', () => {
     useMissionStore.setState({ fetchError: false });
     ui({ missions: [] });
     expect(screen.getByText('No missions yet')).toBeTruthy();
+  });
+
+  it('says missions need the backend instead of offering a form that cannot save', () => {
+    cfg.apiConfigured = false;
+    ui({ missions: [] });
+    expect(screen.queryByText('NEW MISSION')).toBeNull();
+    expect(screen.getByText('NEEDS THE BACKEND')).toBeTruthy();
+    expect(screen.getByText(/Missions are stored by the backend/)).toBeTruthy();
   });
 
   it('is read-only for a viewer when auth is on', () => {
