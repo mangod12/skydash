@@ -6,6 +6,7 @@ import { useMissionStore } from '../../stores/missionStore';
 import PanelState from '../common/PanelState';
 import { useCan } from '../../hooks/useCan';
 import { useUIStore } from '../../stores/uiStore';
+import { API_CONFIGURED } from '../../utils/runtimeConfig';
 
 const STATUS_STYLE = {
   active: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
@@ -45,7 +46,14 @@ export default function MissionList({ missions, activeId, onSelect, loading }) {
   return (
     <div className="max-h-[45svh] w-full md:max-h-none md:w-80 shrink-0 border-b md:border-b-0 md:border-r border-white/[0.06] flex flex-col">
       <div className="p-3 border-b border-white/[0.06] shrink-0">
-        {canEdit ? (
+        {!API_CONFIGURED ? (
+          <div className="text-center py-1">
+            <div className="text-[10px] font-mono tracking-[0.08em] text-zinc-500">NEEDS THE BACKEND</div>
+            <p className="mt-1 text-[9px] leading-snug text-zinc-600">
+              This demo runs without one, so missions cannot be created here.
+            </p>
+          </div>
+        ) : canEdit ? (
         <button
           onClick={() => setCreating(!creating)}
           aria-expanded={creating}
@@ -89,7 +97,12 @@ export default function MissionList({ missions, activeId, onSelect, loading }) {
             actionLabel="RETRY" onAction={fetchMissions} />
         )}
         {!loading && !fetchError && missions.length === 0 && (
-          <PanelState title="No missions yet" hint={canEdit ? "Create one with the New Mission button above." : "An analyst can create one."} />
+          <PanelState
+            title="No missions yet"
+            hint={!API_CONFIGURED
+              ? 'Missions are stored by the backend, which this demo does not run.'
+              : canEdit ? 'Create one with the New Mission button above.' : 'An analyst can create one.'}
+          />
         )}
         {missions.map((m) => (
           <button
