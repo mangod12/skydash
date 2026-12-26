@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { useIntelStore } from './intelStore';
 
 const MAX_ITEMS = 100;
 
@@ -43,6 +44,14 @@ const TEMPLATES = [
 
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
+// Items link to a real entity so clicking one selects something. The seeded
+// ids are the fallback for an empty store; after a real snapshot lands the ids
+// come from it, because the backend does not use the seed ids.
+function linkableEntityIds() {
+  const ids = useIntelStore.getState().entities.map((entity) => entity.id).filter(Boolean);
+  return ids.length ? ids : ENTITY_IDS;
+}
+
 function generateItem() {
   const template = pick(TEMPLATES);
   const hasEntity = Math.random() > 0.5;
@@ -54,7 +63,7 @@ function generateItem() {
     category: template.category,
     title: template.title,
     summary: template.summary,
-    entityId: hasEntity ? pick(ENTITY_IDS) : null,
+    entityId: hasEntity ? pick(linkableEntityIds()) : null,
     location: hasLocation ? pick(LOCATIONS) : null,
   };
 }
