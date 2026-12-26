@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { useFeedStore } from './feedStore';
+import { useIntelStore } from './intelStore';
 
 const item = (id, severity = 'info') => ({ id, severity });
 
@@ -7,6 +8,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   useFeedStore.getState().stopSimulation();
   useFeedStore.setState({ items: [], pending: [], isPaused: false, filter: 'all' });
+  useIntelStore.setState({ entities: [] });
 });
 afterEach(() => {
   useFeedStore.getState().stopSimulation();
@@ -50,6 +52,23 @@ describe('feedStore', () => {
     expect(items[0]).toEqual(expect.objectContaining({
       id: expect.stringMatching(/^feed-/), category: expect.any(String), title: expect.any(String),
     }));
+  });
+
+  it('links items to entities that exist once a real snapshot is loaded', () => {
+    useIntelStore.setState({ entities: [{ id: 'api-9', name: 'Loaded Asset' }] });
+    vi.spyOn(Math, 'random').mockReturnValue(0.9); // hasEntity, and the only id
+    useFeedStore.getState().startSimulation();
+    vi.advanceTimersByTime(8100);
+    const { items } = useFeedStore.getState();
+    expect(items).toHaveLength(1);
+    expect(items[0].entityId).toBe('api-9');
+  });
+
+  it('falls back to the seeded ids while the store is empty', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.9);
+    useFeedStore.getState().startSimulation();
+    vi.advanceTimersByTime(8100);
+    expect(useFeedStore.getState().items[0].entityId).toBe('ent-008');
   });
 
   it('does not start a second timer when started twice', () => {
