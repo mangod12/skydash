@@ -15,6 +15,8 @@ const Label = ({ children }) => (
   <label className="block text-[10px] font-semibold tracking-[0.15em] text-zinc-500 mb-1.5">{children}</label>
 );
 const inputCls = 'w-full px-3 py-1.5 text-[11px] bg-white/[0.03] border border-white/[0.06] rounded-lg text-zinc-300 placeholder:text-zinc-700 outline-none focus:border-indigo-500/30 transition-colors';
+let propIdSeq = 0;
+const nextPropId = () => `prop-${++propIdSeq}`;
 const INITIAL = { name: '', type: 'vehicle', threatLevel: 'none', confidence: 75, lat: '', lng: '', source: 'Manual Entry', tags: [], props: [] };
 
 export default function EntityCreateForm({ open, onClose }) {
@@ -31,9 +33,11 @@ export default function EntityCreateForm({ open, onClose }) {
     setTagInput('');
   }, [tagInput, form.tags, set]);
   const removeTag = (t) => set('tags', form.tags.filter((x) => x !== t));
-  const addProp = () => set('props', [...form.props, { key: '', value: '' }]);
-  const removeProp = (i) => set('props', form.props.filter((_, j) => j !== i));
-  const updateProp = (i, field, val) => set('props', form.props.map((p, j) => (j === i ? { ...p, [field]: val } : p)));
+  // Property rows carry their own id so removing one row cannot make React
+  // reuse another row's inputs and move what was typed into the wrong field.
+  const addProp = () => set('props', [...form.props, { id: nextPropId(), key: '', value: '' }]);
+  const removeProp = (id) => set('props', form.props.filter((p) => p.id !== id));
+  const updateProp = (id, field, val) => set('props', form.props.map((p) => (p.id === id ? { ...p, [field]: val } : p)));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -156,10 +160,10 @@ export default function EntityCreateForm({ open, onClose }) {
                 <Label>PROPERTIES</Label>
                 <div className="space-y-1.5">
                   {form.props.map((p, i) => (
-                    <div key={i} className="flex gap-1.5 items-center">
-                      <input value={p.key} onChange={(e) => updateProp(i, 'key', e.target.value)} placeholder="Key" aria-label={`Property ${i + 1} key`} className={`${inputCls} flex-1`} />
-                      <input value={p.value} onChange={(e) => updateProp(i, 'value', e.target.value)} placeholder="Value" aria-label={`Property ${i + 1} value`} className={`${inputCls} flex-1`} />
-                      <button type="button" aria-label={`Remove property ${i + 1}`} onClick={() => removeProp(i)} className="text-zinc-700 hover:text-red-400 transition-colors shrink-0"><Trash2 size={12} /></button>
+                    <div key={p.id} className="flex gap-1.5 items-center">
+                      <input value={p.key} onChange={(e) => updateProp(p.id, 'key', e.target.value)} placeholder="Key" aria-label={`Property ${i + 1} key`} className={`${inputCls} flex-1`} />
+                      <input value={p.value} onChange={(e) => updateProp(p.id, 'value', e.target.value)} placeholder="Value" aria-label={`Property ${i + 1} value`} className={`${inputCls} flex-1`} />
+                      <button type="button" aria-label={`Remove property ${i + 1}`} onClick={() => removeProp(p.id)} className="text-zinc-700 hover:text-red-400 transition-colors shrink-0"><Trash2 size={12} /></button>
                     </div>
                   ))}
                 </div>
