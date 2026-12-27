@@ -102,6 +102,25 @@ describe('EntityCreateForm', () => {
     expect(e.tags ?? []).toEqual([]);
   });
 
+  it('keeps each property row with its own values when one is removed', async () => {
+    apiFetch.mockRejectedValue(new Error('offline'));
+    render(<EntityCreateForm open onClose={onClose} />);
+    fill();
+    fireEvent.click(screen.getByText('ADD PROPERTY'));
+    fireEvent.click(screen.getByText('ADD PROPERTY'));
+    fireEvent.change(screen.getByLabelText('Property 1 key'), { target: { value: 'plate' } });
+    fireEvent.change(screen.getByLabelText('Property 1 value'), { target: { value: 'KA01' } });
+    fireEvent.change(screen.getByLabelText('Property 2 key'), { target: { value: 'crew' } });
+    fireEvent.change(screen.getByLabelText('Property 2 value'), { target: { value: '3' } });
+    fireEvent.click(screen.getByLabelText('Remove property 1'));
+    expect(screen.getByLabelText('Property 1 key').value).toBe('crew');
+    expect(screen.getByLabelText('Property 1 value').value).toBe('3');
+    submit();
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    const e = useIntelStore.getState().entities[0];
+    expect(e.properties).toEqual({ crew: '3' });
+  });
+
   it('cancel, close button and Escape all close', () => {
     render(<EntityCreateForm open onClose={onClose} />);
     fireEvent.click(screen.getByText('CANCEL'));
