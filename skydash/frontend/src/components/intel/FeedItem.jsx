@@ -17,7 +17,7 @@ const CATEGORY_BADGE = {
   CYBER: 'text-red-400 border-red-500/30 bg-red-500/10',
 };
 
-export default function FeedItem({ item, onEntityClick }) {
+export default function FeedItem({ item, onEntityClick, entityName }) {
   const hasEntity = Boolean(item.entityId);
 
   return (
@@ -75,6 +75,17 @@ export default function FeedItem({ item, onEntityClick }) {
             <div className="text-[10px] text-zinc-500 leading-snug mt-0.5 line-clamp-1">
               {item.summary}
             </div>
+
+            {/* Which entity this opens */}
+            {hasEntity && entityName && (
+              <div
+                className="mt-1 inline-flex items-center gap-1 max-w-full truncate text-[9px] text-indigo-300/80"
+                title={`Opens ${entityName} in the entity list`}
+              >
+                <span aria-hidden="true">&#8594;</span>
+                <span className="truncate">{entityName}</span>
+              </div>
+            )}
           </div>
         </div>
       </div>
