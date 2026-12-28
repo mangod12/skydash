@@ -20,6 +20,15 @@ describe('FeedItem', () => {
     expect(screen.getByText('Details here')).toBeTruthy();
   });
 
+  it('names the entity it opens, and says nothing when the name is unknown', () => {
+    const { unmount } = render(<FeedItem item={item()} entityName="Gate Truck" onEntityClick={() => {}} />);
+    expect(screen.getByText('Gate Truck')).toBeTruthy();
+    expect(screen.getByTitle('Opens Gate Truck in the entity list')).toBeTruthy();
+    unmount();
+    render(<FeedItem item={item()} onEntityClick={() => {}} />);
+    expect(screen.queryByTitle(/in the entity list/)).toBeNull();
+  });
+
   it('omits the location when there is none', () => {
     render(<FeedItem item={item({ location: undefined })} onEntityClick={() => {}} />);
     expect(screen.queryByText('Sector 4')).toBeNull();

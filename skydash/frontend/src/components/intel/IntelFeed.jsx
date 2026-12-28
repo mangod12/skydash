@@ -1,4 +1,4 @@
-import { useEffect, useRef, useCallback } from 'react';
+import { useEffect, useRef, useCallback, useMemo } from 'react';
 import { clsx } from 'clsx';
 import { AnimatePresence } from 'framer-motion';
 import { Radio, Pause, Play, Trash2 } from 'lucide-react';
@@ -90,6 +90,7 @@ export default function IntelFeed() {
   const startSimulation = useFeedStore((s) => s.startSimulation);
   const stopSimulation = useFeedStore((s) => s.stopSimulation);
   const selectEntity = useIntelStore((s) => s.selectEntity);
+  const entities = useIntelStore((s) => s.entities);
   const scrollRef = useRef(null);
 
   useEffect(() => {
@@ -102,6 +103,11 @@ export default function IntelFeed() {
       scrollRef.current.scrollTop = 0;
     }
   }, [items.length, isPaused]);
+
+  const entityNames = useMemo(
+    () => new Map((entities ?? []).map((entity) => [entity.id, entity.name])),
+    [entities],
+  );
 
   const handleEntityClick = useCallback((entityId) => {
     selectEntity(entityId);
@@ -163,6 +169,7 @@ export default function IntelFeed() {
               key={item.id}
               item={item}
               onEntityClick={handleEntityClick}
+              entityName={entityNames.get(item.entityId)}
             />
           ))}
         </AnimatePresence>
