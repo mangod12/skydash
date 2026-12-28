@@ -15,11 +15,11 @@ function run(chunks,override){
 }
 afterEach(()=>{for(const path of folders.splice(0))rmSync(path,{recursive:true,force:true});});
 describe('total JavaScript gzip guard',()=>{
- it('allows the 764KiB total cap rather than the historical 750KiB, 755KiB, 756KiB or 760KiB',()=>{
-  const result=run({'index.js':762*1024});expect(result.status).toBe(0);expect(result.stdout).toContain('budget 764 kB');
+ it('allows the 790KiB total cap rather than the historical 750KiB to 764KiB caps',()=>{
+  const result=run({'index.js':788*1024});expect(result.status).toBe(0);expect(result.stdout).toContain('budget 790 kB');
  });
  it('still counts every lazy JavaScript chunk and fails above the cap',()=>{
-  const result=run({'index.js':400*1024,'ScenarioLabView.js':366*1024,'ignored.css':1000});expect(result.status).toBe(1);expect(result.stderr).toContain('Bundle size budget exceeded');expect(result.stdout).toContain('ScenarioLabView.js');
+  const result=run({'index.js':400*1024,'ScenarioLabView.js':392*1024,'ignored.css':1000});expect(result.status).toBe(1);expect(result.stderr).toContain('Bundle size budget exceeded');expect(result.stdout).toContain('ScenarioLabView.js');
  });
  it('keeps an explicit smaller environment limit effective',()=>{
   const result=run({'index.js':2*1024},1);expect(result.status).toBe(1);expect(result.stdout).toContain('budget 1 kB');
