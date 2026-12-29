@@ -92,10 +92,16 @@ describe('IntelFeed', () => {
     expect(screen.queryByText(/held/)).toBeNull();
   });
 
-  it('clear calls the store', () => {
+  it('asks before clearing and keeps the feed if told to', () => {
     render(<IntelFeed />);
     fireEvent.click(screen.getByRole('button', { name: 'Clear feed' }));
-    expect(h.s.clear).toHaveBeenCalled();
+    expect(h.s.clear).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText('KEEP'));
+    expect(h.s.clear).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Clear feed' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear feed' }));
+    fireEvent.click(screen.getByText('CLEAR?'));
+    expect(h.s.clear).toHaveBeenCalledTimes(1);
   });
 
   it('distinguishes an empty feed from an empty filter result', () => {

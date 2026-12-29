@@ -1,4 +1,4 @@
-import { useEffect, useRef, useCallback, useMemo } from 'react';
+import { useEffect, useRef, useCallback, useMemo, useState } from 'react';
 import { clsx } from 'clsx';
 import { AnimatePresence } from 'framer-motion';
 import { Radio, Pause, Play, Trash2 } from 'lucide-react';
@@ -78,6 +78,7 @@ function LiveIndicator({ isPaused, simulated, held = 0 }) {
 }
 
 export default function IntelFeed() {
+  const [confirmClear, setConfirmClear] = useState(false);
   const items = useFeedStore((s) => s.items);
   const isPaused = useFeedStore((s) => s.isPaused);
   const simulated = useFeedStore((s) => s.simulated);
@@ -143,15 +144,35 @@ export default function IntelFeed() {
           >
             {isPaused ? <Play size={10} /> : <Pause size={10} />}
           </button>
+          {confirmClear ? (
+            <span className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => { clear(); setConfirmClear(false); }}
+                className="px-1.5 py-0.5 rounded text-[9px] font-semibold tracking-wider text-red-300 bg-red-500/10 hover:bg-red-500/20 transition-colors"
+                title="Clear the feed and anything held while paused"
+              >
+                CLEAR?
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmClear(false)}
+                className="px-1.5 py-0.5 rounded text-[9px] tracking-wider text-zinc-500 hover:text-zinc-300 transition-colors"
+              >
+                KEEP
+              </button>
+            </span>
+          ) : (
           <button
             type="button"
             aria-label="Clear feed"
-            onClick={clear}
+            onClick={() => setConfirmClear(true)}
             className="p-1 rounded hover:bg-white/[0.06] text-zinc-500 hover:text-zinc-300 transition-colors"
             title="Clear feed"
           >
             <Trash2 size={10} />
           </button>
+          )}
         </div>
       </div>
 
