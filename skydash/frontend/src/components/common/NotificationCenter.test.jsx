@@ -79,6 +79,21 @@ describe('NotificationCenter alert workflow', () => {
     expect(screen.getAllByText('SAMPLE')).toHaveLength(1);
   });
 
+  it('asks before clearing every notification', () => {
+    seed([
+      { type: 'system', severity: 'info', title: 'Feed up', message: 'm' },
+      { type: 'system', severity: 'info', title: 'Feed down', message: 'm' },
+    ]);
+    render(<NotificationCenter isOpen onClose={() => {}} />);
+    fireEvent.click(screen.getByLabelText('Clear all notifications'));
+    expect(useNotificationStore.getState().notifications).toHaveLength(2);
+    fireEvent.click(screen.getByText('KEEP'));
+    expect(useNotificationStore.getState().notifications).toHaveLength(2);
+    fireEvent.click(screen.getByLabelText('Clear all notifications'));
+    fireEvent.click(screen.getByText('CLEAR ALL?'));
+    expect(useNotificationStore.getState().notifications).toEqual([]);
+  });
+
   it('closes on Escape and renders nothing when closed', () => {
     seed([]);
     const onClose = vi.fn();
