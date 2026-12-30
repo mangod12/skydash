@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx } from 'clsx';
-import { X, Bell, CheckCheck, Crosshair, Check, ArrowUpCircle } from 'lucide-react';
+import { X, Bell, CheckCheck, Crosshair, Check, ArrowUpCircle, Trash2 } from 'lucide-react';
 import { timeAgo } from '../../utils/timeAgo';
 import useNotificationStore from '../../stores/notificationStore';
 import { useUIStore } from '../../stores/uiStore';
@@ -129,7 +129,8 @@ function NotificationItem({ notification, onDismiss, onClose }) {
 
 export default function NotificationCenter({ isOpen, onClose }) {
   const panelRef = useRef(null);
-  const { notifications, markAllRead, dismiss } = useNotificationStore();
+  const { notifications, markAllRead, dismiss, clearAll } = useNotificationStore();
+  const [confirmClear, setConfirmClear] = useState(false);
   const [activeTab, setActiveTab] = useState('attention');
   useDialogFocus(isOpen, panelRef);
 
@@ -192,6 +193,33 @@ export default function NotificationCenter({ isOpen, onClose }) {
                 <CheckCheck size={12} />
                 MARK ALL READ
               </button>
+              {confirmClear ? (
+                <span className="flex items-center gap-1">
+                  <button
+                    onClick={() => { clearAll(); setConfirmClear(false); }}
+                    aria-label="Clear all notifications"
+                    title="Remove every notification from this list"
+                    className="px-1.5 py-0.5 rounded text-[9px] font-semibold tracking-wider text-red-300 bg-red-500/10 hover:bg-red-500/20 transition-colors"
+                  >
+                    CLEAR ALL?
+                  </button>
+                  <button
+                    onClick={() => setConfirmClear(false)}
+                    className="px-1.5 py-0.5 rounded text-[9px] tracking-wider text-zinc-500 hover:text-zinc-300 transition-colors"
+                  >
+                    KEEP
+                  </button>
+                </span>
+              ) : (
+                <button
+                  onClick={() => setConfirmClear(true)}
+                  aria-label="Clear all notifications"
+                  className="flex items-center gap-1 text-[10px] text-zinc-500 hover:text-red-400 transition-colors"
+                >
+                  <Trash2 size={12} />
+                  CLEAR ALL
+                </button>
+              )}
               <button
                 onClick={onClose}
                 aria-label="Close notifications"
